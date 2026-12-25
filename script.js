@@ -73,6 +73,158 @@ const PROFISSIONAIS = [
 const HORARIOS_SEMANA = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
 const HORARIOS_SABADO = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00"];
 
+/* ---------- Agenda semanal demonstrativa: lógica de ocupação ----------
+   Os horários ocupados são fictícios, gerados nesta página de forma
+   determinística (hash de profissional + data + horário, sem sorteio):
+   a mesma profissional, no mesmo dia e horário, mostra sempre o mesmo
+   estado ao recarregar. A construção garante equilíbrio em dia aberto
+   futuro (seg–sex: 4 ocupados e 5 livres; sábado: 2 ocupados e
+   4 livres), agendas diferentes entre profissionais e, no dia de
+   hoje, pelo menos 2 horários livres entre os que ainda não passaram
+   (quando restam pelo menos 2). Com "sem preferência", o horário só
+   aparece ocupado quando todas as profissionais estão ocupadas nele.
+   Num projeto real, esta geração é substituída pela agenda vinda do
+   sistema do salão; a confirmação final segue pelo WhatsApp. */
+/* agenda-logica-inicio */
+function analisarISO(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return null;
+  const [ano, mes, dia] = iso.split("-").map(Number);
+  const data = new Date(ano, mes - 1, dia);
+  if (data.getFullYear() !== ano || data.getMonth() !== mes - 1 || data.getDate() !== dia) return null;
+  return data;
+}
+function isoDaData(data) {
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+  return `${data.getFullYear()}-${mes}-${dia}`;
+}
+function somarDiasAgenda(iso, dias) {
+  const data = analisarISO(iso);
+  if (!data) return "";
+  data.setDate(data.getDate() + Number(dias || 0));
+  return isoDaData(data);
+}
+function segundaFeiraDaSemana(iso) {
+  const data = analisarISO(iso);
+  if (!data) return "";
+  const deslocamento = (data.getDay() + 6) % 7; // segunda = 0 … domingo = 6
+  data.setDate(data.getDate() - deslocamento);
+  return isoDaData(data);
+}
+function horariosDoDiaISO(iso) {
+  const data = analisarISO(iso);
+  if (!data) return [];
+  if (data.getDay() === 0) return []; // domingo: fechado
+  return data.getDay() === 6 ? [...HORARIOS_SABADO] : [...HORARIOS_SEMANA];
+}
+function hashTexto(texto) {
+  let hash = 2166136261;
+  for (let i = 0; i < texto.length; i++) {
+    hash = Math.imul(hash ^ texto.charCodeAt(i), 16777619) >>> 0;
+  }
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 2246822519) >>> 0;
+  hash ^= hash >>> 13;
+  return hash >>> 0;
+}
+function ordenarPorHash(horarios, semente) {
+  return [...horarios].sort((a, b) => {
+    const diferenca = hashTexto(`${semente}|${a}`) - hashTexto(`${semente}|${b}`);
+    return diferenca !== 0 ? diferenca : a.localeCompare(b);
+  });
+}
+/* Papéis de cada horário ocupado do dia, para uma profissional:
+   - comum: um horário ocupado para todas (garante que "sem
+     preferência" também tenha algum ocupado em dia futuro);
+   - marcador: um horário só desta profissional, que as outras não
+     ocupam (garante agendas diferentes entre profissionais);
+   - preenchimento: os demais ocupados, pelo hash da profissional. */
+function papeisOcupacaoDoDia(profissionalId, iso) {
+  const horarios = horariosDoDiaISO(iso);
+  const papeis = { comum: "", marcador: "", preenchimento: [] };
+  if (horarios.length === 0) return papeis;
+  const profissionais = PROFISSIONAIS.filter((prof) => prof.id !== "sem-preferencia");
+  papeis.comum = ordenarPorHash(horarios, `todas|${iso}`)[0];
+  const candidatosMarcador = ordenarPorHash(
+    horarios.filter((h) => h !== papeis.comum), `marcador|${iso}`);
+  const marcadores = {};
+  profissionais.forEach((prof, indice) => { marcadores[prof.id] = candidatosMarcador[indice] || ""; });
+  papeis.marcador = marcadores[profissionalId] || "";
+  const totalOcupados = Math.round(horarios.length * 0.4); // 9 → 4; 6 → 2
+  const reservados = new Set([papeis.comum, ...Object.values(marcadores)]);
+  const livresParaPreencher = horarios.filter((h) => !reservados.has(h));
+  papeis.preenchimento = ordenarPorHash(livresParaPreencher, `${profissionalId}|${iso}`)
+    .slice(0, Math.max(0, totalOcupados - 2));
+  return papeis;
+}
+function referenciaAgora(agora) {
+  return agora && typeof agora.getTime === "function" && !Number.isNaN(agora.getTime())
+    ? agora : new Date();
+}
+function minutosDoHorario(horario) {
+  const [hh, mm] = String(horario || "").split(":").map(Number);
+  return Number.isInteger(hh) && Number.isInteger(mm) ? hh * 60 + mm : NaN;
+}
+/* Conjunto de horários ocupados demonstrativos de uma profissional
+   num dia. No dia de hoje, se sobrarem menos de 2 livres entre os
+   horários futuros, libera ocupados futuros (primeiro os de
+   preenchimento, depois o marcador e por último o comum, sempre
+   pelo hash) até garantir 2 livres futuros, quando existirem. */
+function ocupadosDemonstrativosDoDia(profissionalId, iso, agora) {
+  const horarios = horariosDoDiaISO(iso);
+  const ocupados = new Set();
+  if (horarios.length === 0) return ocupados;
+  const papeis = papeisOcupacaoDoDia(profissionalId, iso);
+  if (papeis.comum) ocupados.add(papeis.comum);
+  if (papeis.marcador) ocupados.add(papeis.marcador);
+  papeis.preenchimento.forEach((h) => ocupados.add(h));
+
+  const referencia = referenciaAgora(agora);
+  if (iso === isoDaData(referencia)) {
+    const agoraMinutos = referencia.getHours() * 60 + referencia.getMinutes();
+    const futuros = horarios.filter((h) => minutosDoHorario(h) > agoraMinutos);
+    const metaLivres = Math.min(2, futuros.length);
+    let livresFuturos = futuros.filter((h) => !ocupados.has(h)).length;
+    if (livresFuturos < metaLivres) {
+      const ordemLiberacao = [
+        ...ordenarPorHash(papeis.preenchimento, `${profissionalId}|${iso}`),
+        papeis.marcador,
+        papeis.comum
+      ].filter((h) => h && futuros.includes(h) && ocupados.has(h));
+      for (const horario of ordemLiberacao) {
+        if (livresFuturos >= metaLivres) break;
+        ocupados.delete(horario);
+        livresFuturos += 1;
+      }
+    }
+  }
+  return ocupados;
+}
+/* Estado de um horário: "livre", "ocupado", "passado" ou "fechado".
+   Com "sem-preferencia" (ou id desconhecido), só é "ocupado" quando
+   todas as profissionais estão ocupadas naquele horário. */
+function estadoHorarioAgenda(profissionalId, iso, horario, agora) {
+  const horarios = horariosDoDiaISO(iso);
+  if (!horarios.includes(horario)) return "fechado";
+  const referencia = referenciaAgora(agora);
+  const hojeISO = isoDaData(referencia);
+  if (iso < hojeISO) return "passado";
+  if (iso === hojeISO) {
+    const agoraMinutos = referencia.getHours() * 60 + referencia.getMinutes();
+    if (minutosDoHorario(horario) <= agoraMinutos) return "passado";
+  }
+  const profissionais = PROFISSIONAIS.filter((prof) => prof.id !== "sem-preferencia");
+  const escolhida = profissionais.find((prof) => prof.id === profissionalId);
+  if (escolhida) {
+    return ocupadosDemonstrativosDoDia(escolhida.id, iso, referencia).has(horario)
+      ? "ocupado" : "livre";
+  }
+  const todasOcupadas = profissionais.every((prof) =>
+    ocupadosDemonstrativosDoDia(prof.id, iso, referencia).has(horario));
+  return todasOcupadas ? "ocupado" : "livre";
+}
+/* agenda-logica-fim */
+
 const formatarPreco = (valor) =>
   valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
@@ -98,6 +250,15 @@ const campoNome = document.getElementById("campoNome");
 const campoObs = document.getElementById("campoObs");
 const formErro = document.getElementById("formErro");
 const resumoEl = document.getElementById("resumo");
+const favoritaStatus = document.getElementById("favoritaStatus");
+const botaoMarcarFavorita = document.getElementById("botaoMarcarFavorita");
+const botaoRemoverFavorita = document.getElementById("botaoRemoverFavorita");
+const agendaProfissionalTexto = document.getElementById("agendaProfissionalTexto");
+const agendaPeriodo = document.getElementById("agendaPeriodo");
+const agendaGrade = document.getElementById("agendaGrade");
+const agendaFeedback = document.getElementById("agendaFeedback");
+const botaoSemanaAnterior = document.getElementById("agendaSemanaAnterior");
+const botaoSemanaProxima = document.getElementById("agendaSemanaProxima");
 
 /* Filtro lembrado neste navegador, validado contra as categorias reais. */
 /* Favoritos salvos só neste navegador, validados contra o catálogo. */
@@ -359,16 +520,226 @@ function renderizarPacotes() {
 }
 
 /* ---------- Agendamento ---------- */
+/* "Minha profissional" favorita: salva só neste navegador e validada
+   contra PROFISSIONAIS ("sem preferência" não é favorita). Ao abrir o
+   agendamento, ela já vem pré-selecionada e a agenda mostra a semana
+   dela; trocar ou remover atualiza select, agenda e resumo. */
+const CHAVE_PROFISSIONAL_FAVORITA = "aurora-demo-profissional-favorita";
+function lerProfissionalFavorita() {
+  try {
+    const salva = localStorage.getItem(CHAVE_PROFISSIONAL_FAVORITA);
+    if (PROFISSIONAIS.some((prof) => prof.id === salva && prof.id !== "sem-preferencia")) return salva;
+  } catch { /* sem armazenamento: nenhuma favorita */ }
+  return "";
+}
+function nomeCurtoProfissional(prof) {
+  return prof.nome.split(" — ")[0];
+}
+function sincronizarFavoritaUI(mensagem) {
+  const favorita = PROFISSIONAIS.find((prof) => prof.id === lerProfissionalFavorita());
+  favoritaStatus.textContent = mensagem || (favorita
+    ? `Minha profissional: ${nomeCurtoProfissional(favorita)} — salva neste navegador, pré-selecionada ao abrir o agendamento e com a agenda da semana dela abaixo.`
+    : "Nenhuma profissional favorita salva neste navegador.");
+  const selecionada = profissionalSelecionada();
+  if (selecionada.id === "sem-preferencia") {
+    botaoMarcarFavorita.disabled = true;
+    botaoMarcarFavorita.textContent = "Escolha uma profissional para marcar como favorita";
+  } else if (favorita && selecionada.id === favorita.id) {
+    botaoMarcarFavorita.disabled = true;
+    botaoMarcarFavorita.textContent = `${nomeCurtoProfissional(selecionada)} já é a sua profissional favorita`;
+  } else {
+    botaoMarcarFavorita.disabled = false;
+    botaoMarcarFavorita.textContent = `Marcar ${nomeCurtoProfissional(selecionada)} como minha profissional`;
+  }
+  botaoRemoverFavorita.disabled = !favorita;
+  botaoRemoverFavorita.textContent = favorita
+    ? `Remover ${nomeCurtoProfissional(favorita)} das favoritas`
+    : "Remover minha profissional";
+}
+function marcarProfissionalFavorita() {
+  const selecionada = profissionalSelecionada();
+  if (selecionada.id === "sem-preferencia") return;
+  try { localStorage.setItem(CHAVE_PROFISSIONAL_FAVORITA, selecionada.id); } catch { /* vale só nesta visita */ }
+  campoProfissional.value = selecionada.id;
+  aoTrocarProfissional();
+  sincronizarFavoritaUI(
+    `${nomeCurtoProfissional(selecionada)} agora é a sua profissional favorita: fica salva neste navegador, já vem pré-selecionada ao abrir o agendamento e a agenda abaixo mostra a semana dela.`);
+}
+function removerProfissionalFavorita() {
+  const favorita = PROFISSIONAIS.find((prof) => prof.id === lerProfissionalFavorita());
+  try { localStorage.removeItem(CHAVE_PROFISSIONAL_FAVORITA); } catch { /* segue sem armazenamento */ }
+  campoProfissional.value = "sem-preferencia";
+  aoTrocarProfissional();
+  sincronizarFavoritaUI(favorita
+    ? `${nomeCurtoProfissional(favorita)} foi removida das favoritas deste navegador. O agendamento voltou para “sem preferência”.`
+    : "Nenhuma profissional favorita salva neste navegador.");
+}
+
 function preencherProfissionais() {
   campoProfissional.innerHTML = PROFISSIONAIS
     .map((prof) => `<option value="${prof.id}">${prof.nome}</option>`)
     .join("");
-  campoProfissional.value = "sem-preferencia";
+  campoProfissional.value = lerProfissionalFavorita() || "sem-preferencia";
 }
 
 function profissionalSelecionada() {
   return PROFISSIONAIS.find((prof) => prof.id === campoProfissional.value) || PROFISSIONAIS[0];
 }
+
+/* ---------- Agenda da semana (demonstrativa) ---------- */
+let semanaAgendaInicioISO = segundaFeiraDaSemana(isoDaData(new Date()));
+
+function semanaMinimaAgendaISO() {
+  return segundaFeiraDaSemana(isoDaData(new Date()));
+}
+function semanaMaximaAgendaISO() {
+  // Última semana navegável: a que contém o limite de 60 dias do campoData.
+  const limiteISO = campoData.max || somarDiasAgenda(isoDaData(new Date()), 60);
+  return segundaFeiraDaSemana(limiteISO);
+}
+function limitarSemanaAgenda(isoSegunda) {
+  const minima = semanaMinimaAgendaISO();
+  const maxima = semanaMaximaAgendaISO();
+  if (!isoSegunda || isoSegunda < minima) return minima;
+  if (isoSegunda > maxima) return maxima;
+  return isoSegunda;
+}
+function sincronizarSemanaComData() {
+  if (analisarISO(campoData.value)) {
+    semanaAgendaInicioISO = limitarSemanaAgenda(segundaFeiraDaSemana(campoData.value));
+  }
+}
+/* Se o slot escolhido não estiver livre para a profissional atual
+   (ocupado demonstrativo, já passado ou fechado), limpa a seleção de
+   data/horário e avisa. Retorna true quando limpou. */
+function limparSelecaoSeIndisponivel() {
+  if (!campoData.value || !campoHorario.value) return false;
+  const estado = estadoHorarioAgenda(
+    campoProfissional.value, campoData.value, campoHorario.value);
+  if (estado === "livre") return false;
+  const rotulo = `${formatarDataBR(campoData.value)} às ${campoHorario.value.replace(":", "h")}`;
+  campoData.value = "";
+  campoHorario.value = "";
+  agendaFeedback.textContent = estado === "ocupado"
+    ? `O horário de ${rotulo} está ocupado (demonstrativo) para ${nomeCurtoProfissional(profissionalSelecionada())}, então a seleção foi limpa. Toque em um horário livre da agenda.`
+    : `O horário de ${rotulo} não está mais disponível, então a seleção foi limpa. Toque em um horário livre da agenda.`;
+  return true;
+}
+function aoTrocarProfissional() {
+  limparSelecaoSeIndisponivel();
+  atualizarHorarios();
+  renderizarAgenda();
+  sincronizarFavoritaUI();
+  mostrarErro("");
+  atualizarResumo();
+}
+function formatarDiaMesAgenda(iso) {
+  const data = analisarISO(iso);
+  return data.toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+}
+function renderizarAgenda() {
+  semanaAgendaInicioISO = limitarSemanaAgenda(semanaAgendaInicioISO);
+  const inicioISO = semanaAgendaInicioISO;
+  const fimISO = somarDiasAgenda(inicioISO, 6);
+  const hojeISO = isoDaData(new Date());
+  const limiteISO = campoData.max || somarDiasAgenda(hojeISO, 60);
+  const profissional = profissionalSelecionada();
+  const agora = new Date();
+
+  agendaPeriodo.textContent =
+    `Semana de ${formatarDiaMesAgenda(inicioISO)} a ${formatarDiaMesAgenda(fimISO)}`;
+  agendaProfissionalTexto.textContent = profissional.id === "sem-preferencia"
+    ? "Sem preferência: um horário aparece livre quando pelo menos uma profissional está livre nele — ocupado só quando todas estão ocupadas (demonstrativo)."
+    : `Mostrando a agenda demonstrativa de ${nomeCurtoProfissional(profissional)}. Troque a profissional acima para ver a agenda de outra.`;
+  botaoSemanaAnterior.disabled = inicioISO <= semanaMinimaAgendaISO();
+  botaoSemanaProxima.disabled = inicioISO >= semanaMaximaAgendaISO();
+
+  const dias = [];
+  for (let deslocamento = 0; deslocamento < 7; deslocamento++) {
+    const iso = somarDiasAgenda(inicioISO, deslocamento);
+    const data = analisarISO(iso);
+    const diaSemanaLongo = data.toLocaleDateString("pt-BR", { weekday: "long" });
+    const diaSemanaCurto = data.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+    const dataCurta = data.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+    const ehHoje = iso === hojeISO;
+    const foraDoPeriodo = iso > limiteISO;
+    const horarios = horariosDoDiaISO(iso);
+
+    let corpo = "";
+    if (horarios.length === 0) {
+      corpo = `<p class="agenda-dia-fechado">Fechado</p>`;
+    } else if (foraDoPeriodo) {
+      corpo = `<p class="agenda-dia-fechado">Fora do período de agendamento</p>`;
+    } else {
+      corpo = horarios.map((horario) => {
+        const estado = estadoHorarioAgenda(profissional.id, iso, horario, agora);
+        const selecionado = campoData.value === iso && campoHorario.value === horario;
+        const horaTexto = horario.replace(":", "h");
+        const rotuloBase = `${diaSemanaLongo}, ${formatarDiaMesAgenda(iso)}, ${horaTexto}`;
+        if (estado === "livre") {
+          return `<button type="button" class="agenda-slot livre${selecionado ? " selecionado" : ""}"
+            data-agenda-data="${iso}" data-agenda-horario="${horario}" aria-pressed="${selecionado}"
+            aria-label="${rotuloBase}, livre${selecionado ? ", selecionado" : ""} — tocar para selecionar este horário">
+            <span class="agenda-slot-hora">${horaTexto}${selecionado ? " ✓" : ""}</span>
+            <span class="agenda-slot-estado">${selecionado ? "selecionado" : "livre"}</span>
+          </button>`;
+        }
+        const estadoTexto = estado === "ocupado" ? "ocupado" : "já passou";
+        const estadoRotulo = estado === "ocupado" ? "ocupado (demonstrativo)" : "já passou";
+        return `<button type="button" class="agenda-slot ${estado}" disabled
+          aria-label="${rotuloBase}, ${estadoRotulo}">
+          <span class="agenda-slot-hora">${horaTexto}</span>
+          <span class="agenda-slot-estado">${estadoTexto}</span>
+        </button>`;
+      }).join("");
+    }
+
+    dias.push(`
+      <div class="agenda-dia${ehHoje ? " hoje" : ""}${horarios.length === 0 ? " fechado" : ""}">
+        <div class="agenda-dia-cabecalho">
+          <strong>${diaSemanaCurto}</strong>
+          <span>${dataCurta}</span>
+          ${ehHoje ? `<span class="agenda-hoje">hoje</span>` : ""}
+        </div>
+        <div class="agenda-dia-horarios">${corpo}</div>
+      </div>`);
+  }
+  agendaGrade.innerHTML = dias.join("");
+}
+function selecionarSlotAgenda(iso, horario) {
+  const estado = estadoHorarioAgenda(campoProfissional.value, iso, horario);
+  if (estado !== "livre") {
+    agendaFeedback.textContent = estado === "ocupado"
+      ? "Esse horário está ocupado (demonstrativo). Toque em um horário livre da agenda."
+      : "Esse horário não está disponível. Toque em um horário livre da agenda.";
+    renderizarAgenda();
+    return;
+  }
+  campoData.value = iso;
+  atualizarHorarios();
+  campoHorario.value = horario;
+  sincronizarSemanaComData();
+  renderizarAgenda();
+  mostrarErro("");
+  atualizarResumo();
+  agendaFeedback.textContent =
+    `Horário selecionado: ${formatarDataBR(iso)} às ${horario.replace(":", "h")}, com ${nomeCurtoProfissional(profissionalSelecionada())}. Ele já entrou no agendamento abaixo.`;
+}
+agendaGrade.addEventListener("click", (evento) => {
+  const botao = evento.target.closest("[data-agenda-data]");
+  if (!botao || botao.disabled) return;
+  selecionarSlotAgenda(botao.dataset.agendaData, botao.dataset.agendaHorario);
+});
+botaoSemanaAnterior.addEventListener("click", () => {
+  semanaAgendaInicioISO = limitarSemanaAgenda(somarDiasAgenda(semanaAgendaInicioISO, -7));
+  renderizarAgenda();
+});
+botaoSemanaProxima.addEventListener("click", () => {
+  semanaAgendaInicioISO = limitarSemanaAgenda(somarDiasAgenda(semanaAgendaInicioISO, 7));
+  renderizarAgenda();
+});
+botaoMarcarFavorita.addEventListener("click", marcarProfissionalFavorita);
+botaoRemoverFavorita.addEventListener("click", removerProfissionalFavorita);
 
 function preencherOpcoesServico() {
   const opcoesServicos = SERVICOS
@@ -425,35 +796,41 @@ function configurarDataMinima() {
 
 function atualizarHorarios() {
   const valorAnterior = campoHorario.value;
-  let horarios = [];
+  let opcoes = [];
   let aviso = "Escolha…";
+  const hojeISO = dataLocalISO(new Date());
 
-  if (campoData.value) {
-    const [ano, mes, dia] = campoData.value.split("-").map(Number);
-    const data = new Date(ano, mes - 1, dia);
+  if (campoData.value && analisarISO(campoData.value)) {
+    const data = analisarISO(campoData.value);
     const diaSemana = data.getDay();
     if (diaSemana === 0) {
       aviso = "Domingo não atendemos";
-    } else if (diaSemana === 6) {
-      horarios = HORARIOS_SABADO;
+    } else if (campoData.value < hojeISO) {
+      aviso = "Essa data já passou";
+    } else if (campoData.max && campoData.value > campoData.max) {
+      aviso = "Fora do período de agendamento";
     } else {
-      horarios = HORARIOS_SEMANA;
-    }
-    // No dia de hoje, esconde horários que já passaram.
-    if (campoData.value === dataLocalISO(new Date())) {
+      // Mesma regra da agenda da semana: horários passados de hoje
+      // ficam fora e os ocupados demonstrativos aparecem desabilitados.
       const agora = new Date();
-      horarios = horarios.filter((h) => {
-        const [hh, mm] = h.split(":").map(Number);
-        return hh > agora.getHours() || (hh === agora.getHours() && mm > agora.getMinutes());
-      });
-      if (horarios.length === 0 && diaSemana !== 0) aviso = "Sem horários restantes hoje";
+      opcoes = horariosDoDiaISO(campoData.value)
+        .map((h) => ({
+          horario: h,
+          estado: estadoHorarioAgenda(campoProfissional.value, campoData.value, h, agora)
+        }))
+        .filter((opcao) => opcao.estado !== "passado");
+      if (opcoes.length === 0) aviso = "Sem horários restantes hoje";
     }
   }
 
   campoHorario.innerHTML = `<option value="">${aviso}</option>` +
-    horarios.map((h) => `<option value="${h}">${h.replace(":", "h")}</option>`).join("");
-  if (horarios.includes(valorAnterior)) campoHorario.value = valorAnterior;
-  campoHorario.disabled = horarios.length === 0;
+    opcoes.map((opcao) => opcao.estado === "ocupado"
+      ? `<option value="${opcao.horario}" disabled>${opcao.horario.replace(":", "h")} (ocupado — demonstrativo)</option>`
+      : `<option value="${opcao.horario}">${opcao.horario.replace(":", "h")}</option>`).join("");
+  const anteriorLivre = opcoes.some(
+    (opcao) => opcao.horario === valorAnterior && opcao.estado === "livre");
+  if (anteriorLivre) campoHorario.value = valorAnterior;
+  campoHorario.disabled = opcoes.length === 0;
 }
 
 function formatarDataBR(iso) {
@@ -483,11 +860,11 @@ function atualizarResumo() {
   if (item.sessoes) texto += ` (${item.sessoes} sessões incluídas, validade demonstrativa de ${item.validadeDias} dias após a ativação)`;
   if (item.tipo === "teste-mecha") texto += ` — indicado antes de cor, mechas, balayage e alinhamento, sem garantia de resultado`;
   if (campoData.value && campoHorario.value) {
-    texto += `, com preferência para <strong>${formatarDataBR(campoData.value)} às ${campoHorario.value.replace(":", "h")}</strong>`;
+    texto += `, para <strong>${formatarDataBR(campoData.value)} às ${campoHorario.value.replace(":", "h")}</strong> (horário livre na agenda demonstrativa; confirmação final pelo WhatsApp)`;
   } else if (campoData.value) {
-    texto += `, no dia <strong>${formatarDataBR(campoData.value)}</strong> — agora escolha o horário`;
+    texto += `, no dia <strong>${formatarDataBR(campoData.value)}</strong> — agora escolha um horário livre na agenda da semana`;
   } else {
-    texto += ` — agora escolha o dia e o horário`;
+    texto += ` — agora toque em um horário livre na agenda da semana`;
   }
   resumoEl.innerHTML = texto + ".";
   resumoEl.classList.add("visivel");
@@ -507,8 +884,19 @@ document.getElementById("formAgendar").addEventListener("submit", (evento) => {
     campoServico.focus();
     return;
   }
-  if (!campoData.value) {
-    mostrarErro("Escolha a data de preferência.");
+  if (!campoData.value || !analisarISO(campoData.value)) {
+    mostrarErro("Escolha a data — ou toque em um horário livre na agenda da semana.");
+    campoData.focus();
+    return;
+  }
+  const hojeISO = dataLocalISO(new Date());
+  if (campoData.value < hojeISO) {
+    mostrarErro("Essa data já passou. Escolha um dia a partir de hoje, por favor.");
+    campoData.focus();
+    return;
+  }
+  if (campoData.max && campoData.value > campoData.max) {
+    mostrarErro("Essa data está além do período de agendamento (60 dias). Escolha um dia mais próximo, por favor.");
     campoData.focus();
     return;
   }
@@ -519,7 +907,20 @@ document.getElementById("formAgendar").addEventListener("submit", (evento) => {
     return;
   }
   if (!campoHorario.value) {
-    mostrarErro("Escolha um horário de preferência.");
+    mostrarErro("Escolha um horário livre na agenda da semana.");
+    campoHorario.focus();
+    return;
+  }
+  const estadoSlot = estadoHorarioAgenda(
+    campoProfissional.value, campoData.value, campoHorario.value);
+  if (estadoSlot !== "livre") {
+    mostrarErro(estadoSlot === "ocupado"
+      ? `O horário das ${campoHorario.value.replace(":", "h")} está ocupado (demonstrativo) para ${nomeCurtoProfissional(profissionalSelecionada())} nesse dia. Toque em um horário livre na agenda da semana.`
+      : estadoSlot === "passado"
+        ? "Esse horário já passou. Toque em um horário livre na agenda da semana."
+        : "Esse horário não está na grade de atendimento desse dia. Toque em um horário livre na agenda da semana.");
+    atualizarHorarios();
+    renderizarAgenda();
     campoHorario.focus();
     return;
   }
@@ -532,8 +933,8 @@ document.getElementById("formAgendar").addEventListener("submit", (evento) => {
     "",
     `Serviço: ${item.nome} (${item.gratuita ? "gratuita — R$ 0, sem pagamento" : formatarPreco(item.preco)})`,
     `Profissional: ${profissionalSelecionada().nome}`,
-    `Data de preferência: ${formatarDataBR(campoData.value)}`,
-    `Horário de preferência: ${campoHorario.value.replace(":", "h")}`
+    `Data: ${formatarDataBR(campoData.value)}`,
+    `Horário: ${campoHorario.value.replace(":", "h")} (livre na agenda do site)`
   ];
   if (obs) linhas.push(`Observações: ${obs}`);
   if (item.tipo === "teste-mecha") {
@@ -541,7 +942,7 @@ document.getElementById("formAgendar").addEventListener("submit", (evento) => {
     linhas.push("Sei que o teste orienta a decisão, mas não garante resultado.");
   }
   if (item.validadeDias) linhas.push(`Validade demonstrativa do pacote: ${item.validadeDias} dias a partir da ativação.`);
-  linhas.push("", "Podem confirmar a disponibilidade? Obrigada!");
+  linhas.push("", "Podem confirmar esse horário? Obrigada!");
 
   // Guarda a escolha para montar o lembrete na tela de confirmação.
   window.agendamentoDemo = {
@@ -563,7 +964,17 @@ document.getElementById("formAgendar").addEventListener("submit", (evento) => {
       const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(finais.join("\n"))}`;
       window.open(url, "_blank", "noopener");
     };
-  const aoNovoPedido = () => { window.formaPagamentoDemo = ""; document.getElementById("formAgendar").reset(); preencherProfissionais(); atualizarHorarios(); atualizarResumo(); };
+  const aoNovoPedido = () => {
+    window.formaPagamentoDemo = "";
+    document.getElementById("formAgendar").reset();
+    preencherProfissionais(); // a favorita volta pré-selecionada
+    semanaAgendaInicioISO = semanaMinimaAgendaISO();
+    agendaFeedback.textContent = "";
+    atualizarHorarios();
+    renderizarAgenda();
+    sincronizarFavoritaUI();
+    atualizarResumo();
+  };
 
   if (item.gratuita) {
     // Valor zero: nenhuma cobrança, nenhum Pix/cartão — só a confirmação.
@@ -584,12 +995,28 @@ document.getElementById("formAgendar").addEventListener("submit", (evento) => {
   abrirPagamentoDemo(item.preco, aoEnviarWhats, aoNovoPedido);
 });
 
-[campoServico, campoProfissional, campoData, campoHorario].forEach((campo) => {
-  campo.addEventListener("change", () => {
-    if (campo === campoData) atualizarHorarios();
-    mostrarErro("");
-    atualizarResumo();
-  });
+campoServico.addEventListener("change", () => {
+  mostrarErro("");
+  atualizarResumo();
+});
+campoProfissional.addEventListener("change", aoTrocarProfissional);
+campoData.addEventListener("change", () => {
+  const horarioAnterior = campoHorario.value;
+  sincronizarSemanaComData();
+  atualizarHorarios();
+  if (horarioAnterior && !campoHorario.value && campoData.value) {
+    agendaFeedback.textContent =
+      "O horário que estava selecionado não está livre nesse dia (demonstrativo), então ele foi limpo. Toque em um horário livre da agenda.";
+  }
+  renderizarAgenda();
+  mostrarErro("");
+  atualizarResumo();
+});
+campoHorario.addEventListener("change", () => {
+  sincronizarSemanaComData();
+  renderizarAgenda();
+  mostrarErro("");
+  atualizarResumo();
 });
 
 /* ---------- Menu móvel ---------- */
@@ -631,7 +1058,10 @@ renderizarPacotes();
 preencherOpcoesServico();
 preencherProfissionais();
 configurarDataMinima();
+semanaAgendaInicioISO = semanaMinimaAgendaISO();
 atualizarHorarios();
+renderizarAgenda();
+sincronizarFavoritaUI();
 
 /* ---------- Pagamento demonstrativo ----------
    Simulação visual de checkout: nenhum pagamento real é processado,
@@ -988,9 +1418,12 @@ document.getElementById("avisoRetornoAgendar").addEventListener("click", () => {
     const domingo = new Date(ano, mes - 1, dia).getDay() === 0;
     if (visita.retornoISO >= hojeISO && visita.retornoISO <= campoData.max && !domingo) {
       campoData.value = visita.retornoISO;
-      atualizarHorarios();
     }
   }
+  sincronizarSemanaComData();
+  atualizarHorarios();
+  renderizarAgenda();
+  sincronizarFavoritaUI();
   atualizarResumo();
   document.getElementById("agendar").scrollIntoView({ behavior: "smooth" });
   campoData.focus({ preventScroll: true });

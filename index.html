@@ -223,7 +223,7 @@
         <p>A Aurora nasceu da ideia de que um bom salão não empurra tendência: ele entende seu fio, sua rotina e o tempo que você tem para cuidar em casa. Cada atendimento começa com essa conversa — e cor, mechas e alinhamento só avançam depois da avaliação do fio e, quando aplicável, do teste de mecha.</p>
         <ul class="sobre-lista">
           <li><strong>Avaliação antes da química</strong><span>Histórico do fio e teste de mecha quando o serviço pede.</span></li>
-          <li><strong>Profissional de preferência</strong><span>Você escolhe quem atende, ou deixa sem preferência.</span></li>
+          <li><strong>Profissional de preferência</strong><span>Você escolhe quem atende — ou deixa sem preferência —, vê a agenda da semana dela e pode salvar a sua “minha profissional” favorita neste navegador.</span></li>
           <li><strong>Preço claro</strong><span>Você sabe o valor antes de agendar, sem surpresa no caixa.</span></li>
         </ul>
         <a class="botao botao-primario" href="#agendar">Quero agendar</a>
@@ -314,7 +314,7 @@
       <div class="secao-cabecalho revelar">
         <p class="secao-selo">Agende em menos de um minuto</p>
         <h2 id="agendarTitulo">Escolha seu momento</h2>
-        <p>Selecione o serviço, a profissional, o dia e o horário de preferência e escolha como pagar. Depois, confirmamos tudo pelo WhatsApp com a mensagem pronta.</p>
+        <p>Selecione o serviço e a profissional, veja a agenda da semana dela aqui na página e toque em um horário livre — ele já entra selecionado. Depois, escolha como pagar e confirme pelo WhatsApp com a mensagem pronta.</p>
       </div>
 
       <div class="avaliacao-destaque revelar">
@@ -354,9 +354,37 @@
         </div>
         <div class="campo">
           <label for="campoProfissional">Profissional de preferência</label>
-          <select id="campoProfissional" aria-describedby="ajudaProfissional"></select>
-          <p class="campo-ajuda" id="ajudaProfissional">Nomes fictícios, apenas para demonstrar a escolha. A disponibilidade é confirmada na conversa.</p>
+          <select id="campoProfissional" aria-describedby="ajudaProfissional favoritaStatus"></select>
+          <p class="campo-ajuda" id="ajudaProfissional">Nomes fictícios, apenas para demonstrar a escolha. Veja os horários livres e ocupados na agenda da semana logo abaixo e toque em um horário livre para selecioná-lo. Nesta demonstração, os horários ocupados são fictícios, gerados na página; num salão real, a agenda viria do sistema do salão e a confirmação final seguiria pelo WhatsApp.</p>
+          <p class="favorita-status" id="favoritaStatus" aria-live="polite">Nenhuma profissional favorita salva neste navegador.</p>
+          <div class="favorita-acoes">
+            <button type="button" class="favorita-botao" id="botaoMarcarFavorita" disabled>Escolha uma profissional para marcar como favorita</button>
+            <button type="button" class="favorita-botao" id="botaoRemoverFavorita" disabled>Remover minha profissional</button>
+          </div>
+          <p class="campo-ajuda">Marque a sua <strong>“minha profissional”</strong> favorita: ela fica salva só neste navegador, já vem pré-selecionada ao abrir o agendamento e a agenda já abre mostrando a semana dela. Você pode trocar ou remover quando quiser.</p>
         </div>
+        <section class="agenda-semana" aria-labelledby="agendaTitulo" aria-describedby="agendaDescricao">
+          <div class="agenda-cabecalho">
+            <h3 id="agendaTitulo">Agenda da semana <span class="agenda-selo">demonstrativa</span></h3>
+            <p id="agendaDescricao">Horários livres e ocupados da profissional escolhida, dia a dia. Toque em um horário livre para ele já entrar selecionado no agendamento abaixo. <strong>Nesta demonstração, os horários ocupados são fictícios</strong>, gerados de forma consistente na própria página (a mesma profissional, no mesmo dia e horário, mostra sempre o mesmo estado ao recarregar). Num projeto real, a agenda viria do sistema do salão e a confirmação final seguiria pelo WhatsApp.</p>
+            <p class="agenda-profissional" id="agendaProfissionalTexto" aria-live="polite"></p>
+          </div>
+          <ul class="agenda-legenda" aria-label="Legenda da agenda">
+            <li><span class="agenda-amostra agenda-amostra-livre" aria-hidden="true"></span>Livre</li>
+            <li><span class="agenda-amostra agenda-amostra-ocupado" aria-hidden="true"></span>Ocupado demonstrativo</li>
+            <li><span class="agenda-amostra agenda-amostra-passado" aria-hidden="true"></span>Já passou</li>
+            <li><span class="agenda-amostra agenda-amostra-fechado" aria-hidden="true"></span>Fechado</li>
+          </ul>
+          <div class="agenda-navegacao">
+            <button type="button" class="agenda-nav-botao" id="agendaSemanaAnterior" aria-label="Ver a semana anterior">← Semana anterior</button>
+            <p class="agenda-periodo" id="agendaPeriodo" aria-live="polite"></p>
+            <button type="button" class="agenda-nav-botao" id="agendaSemanaProxima" aria-label="Ver a próxima semana">Próxima semana →</button>
+          </div>
+          <div class="agenda-rolagem" id="agendaRolagem" tabindex="0" aria-label="Grade de horários da semana — deslize para o lado no celular para ver todos os dias">
+            <div class="agenda-grade" id="agendaGrade"></div>
+          </div>
+          <p class="agenda-feedback" id="agendaFeedback" aria-live="polite"></p>
+        </section>
         <div class="campo-duplo">
           <div class="campo">
             <label for="campoData">Data preferida</label>
@@ -385,7 +413,7 @@
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
           <span id="textoEnviarAgendamento">Continuar para o pagamento</span>
         </button>
-        <p class="form-nota">O horário é uma preferência: confirmamos a disponibilidade na conversa. Se o dia escolhido não tiver vaga, sugerimos as opções mais próximas.</p>
+        <p class="form-nota">Você já vê os horários livres e ocupados na agenda da semana acima e escolhe um horário livre. Nesta demonstração, os ocupados são fictícios, gerados na página; num salão real, a agenda viria do sistema do salão e a confirmação final do horário seguiria pelo WhatsApp.</p>
       </form>
     </section>
 
@@ -518,7 +546,15 @@
         </details>
         <details>
           <summary>Como funciona o agendamento pelo WhatsApp?</summary>
-          <p>Você escolhe serviço, profissional, dia e horário de preferência aqui na página e envia. A mensagem chega pronta no nosso WhatsApp e confirmamos a disponibilidade na conversa. Se não houver vaga no horário escolhido, sugerimos alternativas próximas.</p>
+          <p>Você escolhe o serviço e a profissional aqui na página, vê a agenda da semana dela com os horários livres e ocupados e toca em um horário livre, que já entra selecionado no agendamento. A mensagem chega pronta no nosso WhatsApp e a confirmação final do horário segue por lá. Nesta demonstração, os horários ocupados são fictícios, gerados na própria página; num salão real, a agenda viria do sistema do salão.</p>
+        </details>
+        <details>
+          <summary>Os horários ocupados da agenda são de verdade?</summary>
+          <p>Nesta página, não: é uma demonstração. Os horários ocupados são fictícios, gerados de forma consistente na própria página — a mesma profissional, no mesmo dia e horário, mostra sempre o mesmo estado ao recarregar — só para você ver como a agenda semanal funcionaria. Com “sem preferência”, um horário aparece livre quando pelo menos uma profissional está livre nele, e ocupado só quando todas estão ocupadas. Num salão real, a agenda viria do sistema do salão e a confirmação final seguiria pelo WhatsApp.</p>
+        </details>
+        <details>
+          <summary>Posso deixar minha profissional favorita salva?</summary>
+          <p>Pode: no agendamento, marque a sua “minha profissional” favorita. Ela fica salva só neste navegador, já vem pré-selecionada ao abrir o agendamento e a agenda já abre mostrando a semana dela. Dá para trocar ou remover a qualquer momento, sem conta e sem envio de dados.</p>
         </details>
         <details>
           <summary>Posso remarcar ou cancelar?</summary>
