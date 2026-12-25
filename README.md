@@ -61,7 +61,7 @@ python3 -m http.server 8000
 
 No agendamento, o cliente escolhe **pagar agora** (Pix/cartão demonstrativo no site) ou **pagar no dia** do atendimento (confirmação direta, sem etapa de pagamento); a escolha aparece no resumo, na confirmação e na mensagem do WhatsApp fictício. Itens gratuitos (R$ 0) não mostram essa escolha.
 
-A seção **“Meu dia”** demonstra a área do profissional: agenda do dia organizada a partir dos mesmos horários ocupados demonstrativos da agenda da semana (cliente e serviço fictícios por horário), lembrete do próximo atendimento, produtos vendidos pelo site no dia (fictícios) e totais do dia (serviços, já pago agora, a receber no dia, produtos e total), com navegação entre profissionais e dias. Num projeto real, essa área teria login do profissional e dados vindos do sistema da casa.
+A seção **“Meu dia”** demonstra a área do profissional: agenda do dia organizada a partir dos mesmos horários ocupados demonstrativos da agenda da semana (cliente e serviço fictícios por horário), lembrete do próximo atendimento, produtos vendidos pelo site no dia (fictícios) totais do dia, **controle financeiro demonstrativo** (faturamento diário, semanal e mensal de serviços + produtos, já pago vs. a receber no dia, gráfico de barras da semana em CSS e entradas do mês por serviço e por produto, tudo fictício e consistente com a agenda demonstrativa) e **estoque demonstrativo** dos produtos vendidos (quantidade fictícia, estoque mínimo, aviso de baixo/acabando/sem estoque e entrada/saída simuladas salvas só neste navegador, com restauração das quantidades), com navegação entre profissionais e dias. Num projeto real, essa área teria login do profissional e dados vindos do sistema da casa.
 
 ## Pagamento (demonstrativo)
 

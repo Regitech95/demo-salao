@@ -2577,6 +2577,78 @@ function montarMeuDiaDemo(profId, dataISO, grade, ocupados, servicos, produtos, 
     livres: atendimentos.filter((a) => a.livre).length
   };
 }
+
+/* Controle financeiro demonstrativo: resume uma lista de dias fictícios
+   (montados por montarMeuDiaDemo) em faturamento de serviços +
+   produtos, já pago (serviços pagos agora no site + produtos vendidos
+   pelo site) e a receber no dia. Função pura, testável isolada. */
+function resumirFinanceiroDemo(dias) {
+  const resumo = { total: 0, servicos: 0, produtos: 0, jaPago: 0, aReceber: 0, atendimentos: 0, itensProdutos: 0 };
+  (dias || []).forEach((dia) => {
+    if (!dia) return;
+    resumo.servicos += dia.totalServicos || 0;
+    resumo.produtos += dia.totalProdutos || 0;
+    resumo.jaPago += (dia.pagoAgora || 0) + (dia.totalProdutos || 0);
+    resumo.aReceber += dia.aReceberNoDia || 0;
+    resumo.atendimentos += dia.ocupados || 0;
+    resumo.itensProdutos += (dia.produtos || []).reduce((soma, p) => soma + (p.quantidade || 0), 0);
+  });
+  resumo.total = resumo.servicos + resumo.produtos;
+  return resumo;
+}
+/* Entradas agrupadas por serviço e por produto num conjunto de dias
+   fictícios, ordenadas da maior para a menor entrada. */
+function entradasPorItemDemo(dias) {
+  const servicos = new Map();
+  const produtos = new Map();
+  (dias || []).forEach((dia) => {
+    if (!dia) return;
+    (dia.atendimentos || []).forEach((a) => {
+      if (a.livre) return;
+      const atual = servicos.get(a.servico) || { nome: a.servico, quantidade: 0, total: 0 };
+      atual.quantidade += 1;
+      atual.total += a.preco || 0;
+      servicos.set(a.servico, atual);
+    });
+    (dia.produtos || []).forEach((p) => {
+      const atual = produtos.get(p.nome) || { nome: p.nome, quantidade: 0, total: 0 };
+      atual.quantidade += p.quantidade || 0;
+      atual.total += p.subtotal || 0;
+      produtos.set(p.nome, atual);
+    });
+  });
+  const ordenar = (mapa) => [...mapa.values()].sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome));
+  return { servicos: ordenar(servicos), produtos: ordenar(produtos) };
+}
+/* Estoque demonstrativo: quantidade inicial fictícia por produto (na
+   ordem do catálogo, já com itens baixos e acabando para demonstrar o
+   aviso), estoque mínimo e estado a partir da quantidade atual. */
+const ESTOQUE_MINIMO_DEMO = 5;
+const ESTOQUE_INICIAL_DEMO = [16, 3, 10, 2, 20, 6, 12, 1];
+function estoqueInicialDemo(produtos) {
+  const estoque = {};
+  (produtos || []).forEach((produto, indice) => {
+    estoque[produto.id] = ESTOQUE_INICIAL_DEMO[indice % ESTOQUE_INICIAL_DEMO.length];
+  });
+  return estoque;
+}
+function estadoEstoqueDemo(quantidade, minimo = ESTOQUE_MINIMO_DEMO) {
+  const qtd = Number(quantidade);
+  if (!Number.isInteger(qtd) || qtd <= 0) return { chave: "sem-estoque", rotulo: "Sem estoque (demonstrativo)" };
+  if (qtd <= 2) return { chave: "acabando", rotulo: "Acabando — repor logo (demonstrativo)" };
+  if (qtd <= minimo) return { chave: "baixo", rotulo: "Estoque baixo (demonstrativo)" };
+  return { chave: "ok", rotulo: "Estoque ok (demonstrativo)" };
+}
+function estoqueValidadoDemo(bruto, produtos) {
+  const inicial = estoqueInicialDemo(produtos);
+  if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return inicial;
+  const limpo = {};
+  (produtos || []).forEach((produto) => {
+    const qtd = Number(bruto[produto.id]);
+    limpo[produto.id] = Number.isInteger(qtd) && qtd >= 0 && qtd <= 999 ? qtd : inicial[produto.id];
+  });
+  return limpo;
+}
 /* MEU-DIA-LOGICA-FIM */
 
 (() => {
@@ -2605,6 +2677,130 @@ function montarMeuDiaDemo(profId, dataISO, grade, ocupados, servicos, produtos, 
 
   function nomeCurto(prof) {
     return prof.nome.split(" — ")[0].split(" (")[0];
+  }
+
+  const periodosEl = document.getElementById("meuDiaPeriodos");
+  const graficoEl = document.getElementById("meuDiaGrafico");
+  const graficoResumoEl = document.getElementById("meuDiaGraficoResumo");
+  const entradasServicosEl = document.getElementById("meuDiaEntradasServicos");
+  const entradasProdutosEl = document.getElementById("meuDiaEntradasProdutos");
+  const estoqueResumoEl = document.getElementById("meuDiaEstoqueResumo");
+  const estoqueListaEl = document.getElementById("meuDiaEstoqueLista");
+  const estoqueFeedbackEl = document.getElementById("meuDiaEstoqueFeedback");
+  const CHAVE_ESTOQUE_DEMO = "aurora-demo-estoque";
+  function lerEstoqueDemo() {
+    try { return estoqueValidadoDemo(JSON.parse(localStorage.getItem(CHAVE_ESTOQUE_DEMO) || "null"), PRODUTOS); }
+    catch { return estoqueInicialDemo(PRODUTOS); }
+  }
+  let estoqueDemo = lerEstoqueDemo();
+  function salvarEstoqueDemo() {
+    try { localStorage.setItem(CHAVE_ESTOQUE_DEMO, JSON.stringify(estoqueDemo)); } catch { /* vale só nesta visita */ }
+  }
+  function diaFinanceiroDemo(profId, dataISO) {
+    const grade = horariosDoDiaISO(dataISO);
+    const ocupados = grade.length ? ocupadosDemonstrativosDoDia(profId, dataISO, new Date()) : new Set();
+    return montarMeuDiaDemo(profId, dataISO, grade, ocupados, SERVICOS, PRODUTOS, MEU_DIA_CLIENTES);
+  }
+  function diasEntreDemo(inicioISO, quantidadeDias) {
+    return Array.from({ length: quantidadeDias }, (_, i) => somarDiasAgenda(inicioISO, i));
+  }
+  function cartaoPeriodoDemo(titulo, periodoTexto, resumoFinanceiro) {
+    return `<article class="meu-dia-periodo">
+      <h4>${titulo}</h4>
+      <p class="meu-dia-periodo-quando">${periodoTexto}</p>
+      <strong class="meu-dia-periodo-total">${formatarPreco(resumoFinanceiro.total)}</strong>
+      <dl class="meu-dia-totais">
+        <div><dt>Serviços</dt><dd>${formatarPreco(resumoFinanceiro.servicos)}</dd></div>
+        <div><dt>Produtos pelo site</dt><dd>${formatarPreco(resumoFinanceiro.produtos)}</dd></div>
+        <div><dt>Já pago</dt><dd>${formatarPreco(resumoFinanceiro.jaPago)}</dd></div>
+        <div><dt>A receber no dia</dt><dd>${formatarPreco(resumoFinanceiro.aReceber)}</dd></div>
+        <div><dt>Atendimentos</dt><dd>${resumoFinanceiro.atendimentos}</dd></div>
+      </dl>
+    </article>`;
+  }
+  function listaEntradasDemo(itens, unidade) {
+    if (!itens.length) return `<li class="meu-dia-vazio">Nenhuma entrada demonstrativa neste mês.</li>`;
+    const maior = Math.max(...itens.map((item) => item.total), 1);
+    return itens.map((item) => `<li class="meu-dia-entrada">
+      <span class="meu-dia-entrada-nome">${item.nome}<small>${item.quantidade} ${unidade}</small></span>
+      <span class="meu-dia-entrada-barra" aria-hidden="true"><span style="width:${Math.max(4, Math.round((item.total / maior) * 100))}%"></span></span>
+      <strong>${formatarPreco(item.total)}</strong>
+    </li>`).join("");
+  }
+  function renderizarFinanceiroDemo(prof, dataISO, diaSelecionado) {
+    if (!periodosEl) return;
+    const inicioSemana = segundaFeiraDaSemana(dataISO);
+    const datasSemana = diasEntreDemo(inicioSemana, 7);
+    const diasSemana = datasSemana.map((iso) => diaFinanceiroDemo(prof.id, iso));
+    const [ano, mes] = dataISO.split("-").map(Number);
+    const primeiroDoMes = `${ano}-${String(mes).padStart(2, "0")}-01`;
+    const diasNoMes = new Date(ano, mes, 0).getDate();
+    const diasMes = diasEntreDemo(primeiroDoMes, diasNoMes).map((iso) => diaFinanceiroDemo(prof.id, iso));
+    const nomeMes = new Date(ano, mes - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    periodosEl.innerHTML = [
+      cartaoPeriodoDemo("Faturamento diário", formatarDataBR(dataISO), resumirFinanceiroDemo([diaSelecionado])),
+      cartaoPeriodoDemo("Faturamento semanal", `${formatarDataBR(inicioSemana)} a ${formatarDataBR(somarDiasAgenda(inicioSemana, 6))}`, resumirFinanceiroDemo(diasSemana)),
+      cartaoPeriodoDemo("Faturamento mensal", nomeMes, resumirFinanceiroDemo(diasMes))
+    ].join("");
+    const nomesDias = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+    const totaisSemana = diasSemana.map((dia) => dia.totalDia);
+    const maiorDia = Math.max(...totaisSemana, 1);
+    graficoEl.innerHTML = datasSemana.map((iso, indice) => {
+      const total = totaisSemana[indice];
+      const altura = total > 0 ? Math.max(6, Math.round((total / maiorDia) * 100)) : 0;
+      return `<div class="meu-dia-barra${iso === dataISO ? " selecionado" : ""}">
+        <span class="meu-dia-barra-valor">${total > 0 ? formatarPreco(total) : "fechado"}</span>
+        <span class="meu-dia-barra-trilho" aria-hidden="true"><span style="height:${altura}%"></span></span>
+        <span class="meu-dia-barra-dia">${nomesDias[indice]}<small>${iso.slice(8, 10)}/${iso.slice(5, 7)}</small></span>
+      </div>`;
+    }).join("");
+    const melhorIndice = totaisSemana.indexOf(Math.max(...totaisSemana));
+    graficoResumoEl.textContent = `Semana demonstrativa de ${nomeCurto(prof)}: melhor dia ${nomesDias[melhorIndice]} (${formatarDataBR(datasSemana[melhorIndice])}), com ${formatarPreco(totaisSemana[melhorIndice])} fictícios entre serviços e produtos. Domingo é fechado.`;
+    const entradas = entradasPorItemDemo(diasMes);
+    entradasServicosEl.innerHTML = listaEntradasDemo(entradas.servicos, "atendimento(s) no mês");
+    entradasProdutosEl.innerHTML = listaEntradasDemo(entradas.produtos, "unidade(s) no mês");
+  }
+  function renderizarEstoqueDemo(diaSelecionado) {
+    if (!estoqueListaEl) return;
+    const vendidosHoje = new Map((diaSelecionado.produtos || []).map((p) => [p.nome, p.quantidade]));
+    const alertas = PRODUTOS.filter((produto) => estadoEstoqueDemo(estoqueDemo[produto.id]).chave !== "ok");
+    estoqueResumoEl.textContent = alertas.length
+      ? `Aviso demonstrativo: ${alertas.length} produto(s) com estoque baixo, acabando ou sem estoque — ${alertas.map((p) => p.nome).join(", ")}.`
+      : "Nenhum aviso de estoque nesta demonstração: todos os produtos estão acima do mínimo fictício.";
+    estoqueListaEl.innerHTML = PRODUTOS.map((produto) => {
+      const quantidade = estoqueDemo[produto.id];
+      const estado = estadoEstoqueDemo(quantidade);
+      const vendidos = vendidosHoje.get(produto.nome) || 0;
+      return `<li class="meu-dia-estoque-item ${estado.chave}">
+        <span class="meu-dia-estoque-nome">${produto.nome}<small>${formatarPreco(produto.preco)} · mínimo demonstrativo: ${ESTOQUE_MINIMO_DEMO} un.${vendidos ? ` · ${vendidos} vendido(s) no dia selecionado (fictício)` : ""}</small></span>
+        <span class="meu-dia-estoque-qtd"><strong>${quantidade}</strong> un.<small class="meu-dia-estoque-estado">${estado.rotulo}</small></span>
+        <span class="meu-dia-estoque-botoes">
+          <button type="button" class="botao botao-secundario botao-compacto" data-estoque-entrada="${produto.id}" aria-label="Registrar entrada demonstrativa de 1 unidade de ${produto.nome}">Entrada +1</button>
+          <button type="button" class="botao botao-secundario botao-compacto" data-estoque-saida="${produto.id}" aria-label="Registrar saída demonstrativa de 1 unidade de ${produto.nome}"${quantidade <= 0 ? " disabled" : ""}>Saída −1</button>
+        </span>
+      </li>`;
+    }).join("");
+    estoqueListaEl.querySelectorAll("[data-estoque-entrada], [data-estoque-saida]").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        const id = botao.dataset.estoqueEntrada || botao.dataset.estoqueSaida;
+        const produto = PRODUTOS.find((p) => p.id === id);
+        if (!produto) return;
+        const delta = botao.dataset.estoqueEntrada ? 1 : -1;
+        estoqueDemo[id] = Math.max(0, Math.min(999, (estoqueDemo[id] || 0) + delta));
+        salvarEstoqueDemo();
+        estoqueFeedbackEl.textContent = `${delta > 0 ? "Entrada" : "Saída"} demonstrativa registrada: ${produto.nome} agora tem ${estoqueDemo[id]} unidade(s) fictícias neste navegador.`;
+        renderizarEstoqueDemo(diaSelecionado);
+      });
+    });
+  }
+  const botaoRestaurarEstoque = document.getElementById("meuDiaEstoqueRestaurar");
+  if (botaoRestaurarEstoque) {
+    botaoRestaurarEstoque.addEventListener("click", () => {
+      estoqueDemo = estoqueInicialDemo(PRODUTOS);
+      salvarEstoqueDemo();
+      estoqueFeedbackEl.textContent = "Quantidades demonstrativas restauradas neste navegador.";
+      renderizarMeuDia();
+    });
   }
   function renderizarChips() {
     chipsProf.innerHTML = profissionais.map((prof) =>
@@ -2638,6 +2834,8 @@ function montarMeuDiaDemo(profId, dataISO, grade, ocupados, servicos, produtos, 
       agendaEl.innerHTML = `<li class="meu-dia-vazio">Fechado — sem atendimentos demonstrativos neste dia.</li>`;
       produtosEl.innerHTML = `<li class="meu-dia-vazio">Nenhum produto vendido pelo site neste dia (fictício).</li>`;
       totaisEl.innerHTML = `<div><dt>Total do dia (demonstrativo)</dt><dd>${formatarPreco(0)}</dd></div>`;
+      renderizarFinanceiroDemo(prof, dataISO, dia);
+      renderizarEstoqueDemo(dia);
       return;
     }
 
@@ -2674,6 +2872,8 @@ function montarMeuDiaDemo(profId, dataISO, grade, ocupados, servicos, produtos, 
       <div><dt>A receber no dia</dt><dd>${formatarPreco(dia.aReceberNoDia)}</dd></div>
       <div><dt>Produtos vendidos pelo site</dt><dd>${formatarPreco(dia.totalProdutos)}</dd></div>
       <div><dt>Total do dia (demonstrativo)</dt><dd>${formatarPreco(dia.totalDia)}</dd></div>`;
+    renderizarFinanceiroDemo(prof, dataISO, dia);
+    renderizarEstoqueDemo(dia);
   }
 
   selectProf.addEventListener("change", renderizarMeuDia);

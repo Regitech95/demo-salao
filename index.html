@@ -436,7 +436,7 @@
       <div class="secao-cabecalho revelar">
         <p class="secao-selo">Área do profissional (demonstrativa)</p>
         <h2 id="meuDiaTitulo">Meu dia</h2>
-        <p>É assim que o profissional acorda e já vê o dia organizado: atendimentos com horário, cliente e serviço, lembrete do próximo atendimento, produtos vendidos pelo site no dia e o total demonstrativo. <strong>Clientes, produtos e valores são fictícios</strong>, gerados nesta página a partir da mesma agenda demonstrativa da semana — num projeto real, viriam do sistema da salão, com acesso só do profissional.</p>
+        <p>É assim que o profissional acorda e já vê o dia organizado: atendimentos com horário, cliente e serviço, lembrete do próximo atendimento, produtos vendidos pelo site no dia, o faturamento do dia, da semana e do mês, as entradas por serviço e por produto e o estoque dos produtos. <strong>Clientes, produtos e valores são fictícios</strong>, gerados nesta página a partir da mesma agenda demonstrativa da semana — num projeto real, viriam do sistema da salão, com acesso só do profissional.</p>
       </div>
 
       <div class="meu-dia-painel revelar">
@@ -472,6 +472,39 @@
             <dl class="meu-dia-totais" id="meuDiaTotais"></dl>
           </div>
         </div>
+
+        <div class="meu-dia-financeiro">
+          <h3>Controle financeiro <span class="agenda-selo">demonstrativo</span></h3>
+          <p class="campo-ajuda">Faturamento fictício do profissional selecionado, somando serviços e produtos vendidos pelo site a partir da mesma agenda demonstrativa. “Já pago” reúne serviços pagos agora no site e produtos; “a receber” é o que os clientes pagam no dia do atendimento. Num projeto real, estes números viriam dos agendamentos e pedidos confirmados, com acesso só do profissional.</p>
+          <div class="meu-dia-periodos" id="meuDiaPeriodos"></div>
+          <div class="meu-dia-grafico-bloco">
+            <h4>Faturamento por dia da semana selecionada <span class="agenda-selo">fictício</span></h4>
+            <div class="meu-dia-grafico" id="meuDiaGrafico" role="img" aria-label="Gráfico de barras demonstrativo do faturamento de cada dia da semana selecionada"></div>
+            <p class="campo-ajuda" id="meuDiaGraficoResumo"></p>
+          </div>
+          <div class="meu-dia-colunas">
+            <div class="meu-dia-bloco">
+              <h4>Entradas do mês por serviço <span class="agenda-selo">demonstrativo</span></h4>
+              <ul class="meu-dia-entradas" id="meuDiaEntradasServicos"></ul>
+            </div>
+            <div class="meu-dia-bloco">
+              <h4>Entradas do mês por produto <span class="agenda-selo">demonstrativo</span></h4>
+              <ul class="meu-dia-entradas" id="meuDiaEntradasProdutos"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="meu-dia-estoque">
+          <h3>Estoque dos produtos <span class="agenda-selo">demonstrativo</span></h3>
+          <p class="campo-ajuda">Quantidades fictícias dos produtos vendidos pelo site, com aviso quando o estoque fica baixo ou acabando. Use <strong>Entrada</strong> e <strong>Saída</strong> para simular a movimentação: o ajuste fica salvo só neste navegador. Num projeto real, a baixa seria automática a cada venda confirmada e a entrada viria do recebimento de mercadoria.</p>
+          <p class="meu-dia-estoque-resumo" id="meuDiaEstoqueResumo" aria-live="polite"></p>
+          <ul class="meu-dia-estoque-lista" id="meuDiaEstoqueLista"></ul>
+          <div class="meu-dia-estoque-acoes">
+            <button type="button" class="botao botao-secundario botao-compacto" id="meuDiaEstoqueRestaurar">Restaurar quantidades demonstrativas</button>
+          </div>
+          <p class="feedback-demo" id="meuDiaEstoqueFeedback" aria-live="polite"></p>
+        </div>
+
         <p class="campo-ajuda">Demonstração: nenhum cliente real, venda real ou lembrete automático existe nesta página. Num projeto real, esta área teria login do profissional e os dados viriam dos agendamentos e pedidos confirmados no sistema.</p>
       </div>
     </section>
@@ -653,7 +686,7 @@
         </details>
         <details>
           <summary>O que é a área “Meu dia” do profissional?</summary>
-          <p>É a demonstração da área do profissional: ao acordar, ele vê a agenda do dia organizada (horários, clientes e serviços), o lembrete do próximo atendimento, os produtos vendidos pelo site no dia e o total demonstrativo, navegando entre profissionais e dias. Nesta página, clientes, produtos e valores são fictícios; num projeto real, a área teria login do profissional e dados do sistema da salão.</p>
+          <p>É a demonstração da área do profissional: ao acordar, ele vê a agenda do dia organizada (horários, clientes e serviços), o lembrete do próximo atendimento, os produtos vendidos pelo site no dia, o faturamento diário, semanal e mensal, as entradas por serviço e por produto e o estoque com aviso de item baixo ou acabando, navegando entre profissionais e dias. Nesta página, clientes, produtos e valores são fictícios; num projeto real, a área teria login do profissional e dados do sistema do salão.</p>
         </details>
       </div>
     </section>
