@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Aurora Cabelos — Salão feminino: corte, cor e tratamento</title>
+  <meta name="description" content="Salão feminino demonstrativo com corte, escova, cor, mechas, tratamento e penteados. Escolha o serviço, a profissional, o dia e o horário e agende pelo WhatsApp.">
+  <meta property="og:title" content="Aurora Cabelos — Salão feminino">
+  <meta property="og:description" content="Corte, cor, mechas, tratamento e penteados. Escolha o serviço, a profissional, o dia e o horário e agende pelo WhatsApp.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23a9502c'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='%23fff7f2' font-family='Georgia,serif'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+  <script>try{var temaSalvo=localStorage.getItem("aurora-demo-tema");if(temaSalvo==="claro"||temaSalvo==="escuro")document.documentElement.dataset.tema=temaSalvo;}catch(e){}</script>
+  <link rel="stylesheet" href="estilo.css">
+<script>document.documentElement.classList.add("js-anim");setTimeout(function(){if(!document.querySelector(".titulo-cine"))document.documentElement.classList.remove("js-anim")},2500);</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HairSalon",
+    "name": "Aurora Cabelos",
+    "description": "Salão feminino demonstrativo com corte, escova, cor, mechas, tratamento capilar e penteados.",
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "09:00", "closes": "19:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "15:00" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="pular" href="#servicos">Pular para os serviços</a>
+
+  <div class="faixa-demo" role="note">
+    Projeto demonstrativo de portfólio — marca, preços e horários fictícios.
+  </div>
+  <div class="aviso-conexao" id="avisoConexao" role="status" hidden></div>
+
+  <header class="topo" id="topo">
+    <a class="logo" href="#topo" aria-label="Aurora Cabelos — voltar ao início">
+      <span class="logo-simbolo" aria-hidden="true">A</span>
+      <span class="logo-texto">Aurora <em>Cabelos</em></span>
+    </a>
+    <button type="button" class="botao-tema" id="botaoTema" aria-pressed="false" aria-label="Ativar tema escuro"><span aria-hidden="true" id="iconeTema">☾</span><span id="textoTema">Tema escuro</span></button>
+    <button class="menu-botao" id="menuBotao" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="menu" id="menu" aria-label="Navegação principal">
+      <a href="#servicos">Serviços</a>
+      <a href="#teste-mecha">Teste de mecha</a>
+      <a href="#pacotes">Pacotes</a>
+      <a href="#produtos">Produtos</a>
+      <a href="#historico-cor">Meu histórico</a>
+      <a href="#indicacao">Indicação</a>
+      <a href="#faq">Dúvidas</a>
+      <a class="menu-cta" href="#agendar">Agendar horário</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="heroTitulo">
+      <div class="hero-imagem" aria-hidden="true"><span class="hero-arco hero-arco-1"></span><span class="hero-arco hero-arco-2"></span><span class="hero-fios"></span></div>
+      <div class="hero-conteudo">
+        <p class="hero-selo revelar">Corte · Cor · Cuidado</p>
+        <h1 id="heroTitulo" class="revelar">Seu cabelo, do jeito<br>que você <em>imagina</em></h1>
+        <p class="hero-texto revelar">Corte, escova, cor, mechas, tratamento e penteados em um salão feminino pensado para você sair se sentindo bem. Escolha o serviço, a profissional, o dia e o horário — o agendamento é pelo WhatsApp, sem complicação.</p>
+        <div class="hero-acoes revelar">
+          <a class="botao botao-primario" href="#agendar">Agendar meu horário</a>
+          <button type="button" class="botao botao-avaliacao js-avaliacao">Avaliação gratuita — primeira visita</button>
+          <a class="botao botao-secundario" href="#servicos">Ver serviços e preços</a>
+        </div>
+        <ul class="hero-dados revelar">
+          <li><strong>Seg a sex</strong><span>9h às 19h</span></li>
+          <li><strong>Sábado</strong><span>9h às 15h</span></li>
+          <li><strong>Agendamento</strong><span>pelo WhatsApp</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="numeros revelar" aria-label="O salão em números">
+      <div class="numero"><strong id="num-servicos">0</strong><span>serviços para o seu cabelo</span></div>
+      <div class="numero"><strong id="num-categorias">0</strong><span>categorias de cabelo e festa</span></div>
+      <div class="numero"><strong id="num-pacotes">0</strong><span>pacotes para manter o cuidado</span></div>
+    </section>
+
+    <section class="secao" id="servicos" aria-labelledby="servicosTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Menu do salão</p>
+        <h2 id="servicosTitulo">Serviços e preços</h2>
+        <p>Transparência desde o primeiro clique: cada serviço com duração e valor. Toque em um serviço para agendar, ou marque o coração para guardar nos favoritos deste navegador.</p>
+      </div>
+
+      <div class="filtros" role="group" aria-label="Filtrar serviços por categoria" id="filtros"></div>
+      <p class="resultado-contagem" id="contagem" aria-live="polite"></p>
+      <div class="grade-servicos" id="gradeServicos"></div>
+      <p class="vazio" id="vazio" hidden>Nenhum serviço nesta categoria no momento.</p>
+
+      <p class="nota-secao revelar">Cada cabelo responde de um jeito: textura, histórico de química e rotina em casa influenciam o resultado, e nenhum resultado é prometido. Em cor, mechas e alinhamento, a avaliação e o teste de mecha (quando aplicável) vêm antes da decisão.</p>
+    </section>
+
+    <section class="secao" id="teste-mecha" aria-labelledby="testeMechaTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Antes da química, com calma</p>
+        <h2 id="testeMechaTitulo">Teste de mecha agendado</h2>
+        <p>Um horário próprio, demonstrativo e gratuito (R$ 0, sem etapa de pagamento), para avaliar uma mecha antes de decidir pelo serviço. Você escolhe profissional, dia e horário no mesmo agendamento da página.</p>
+      </div>
+      <div class="grade-teste-mecha revelar">
+        <article class="cartao-teste-mecha">
+          <strong>Cor e coloração</strong>
+          <span>Indicado antes de mudar o tom, clarear ou corrigir uma cor anterior, principalmente se já houve química no fio.</span>
+        </article>
+        <article class="cartao-teste-mecha">
+          <strong>Mechas e balayage</strong>
+          <span>Ajuda a observar como uma mecha responde ao clareamento antes de comprometer o cabelo todo.</span>
+        </article>
+        <article class="cartao-teste-mecha">
+          <strong>Alinhamento</strong>
+          <span>Indicado antes de progressiva/alinhamento para verificar a compatibilidade com o histórico do fio.</span>
+        </article>
+      </div>
+      <div class="teste-mecha-acao revelar">
+        <div>
+          <strong>Como funciona nesta demonstração</strong>
+          <span>Agende o teste, receba o lembrete demonstrativo e, depois, a sugestão de retorno para conversar sobre o próximo passo. O teste orienta a decisão, mas <strong>não garante resultado</strong>: ele pode indicar tratar, esperar ou não fazer a química. Nenhum resultado de cor é prometido.</span>
+        </div>
+        <button type="button" class="botao botao-avaliacao js-teste-mecha">Agendar teste de mecha gratuito</button>
+      </div>
+      <p class="nota-secao revelar">Depois do atendimento, você pode anotar serviço/cor e fórmula no <a href="#historico-cor">seu histórico de cor</a>, salvo só neste navegador.</p>
+    </section>
+
+    <section class="secao secao-pacotes" id="pacotes" aria-labelledby="pacotesTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Para cuidar com constância</p>
+        <h2 id="pacotesTitulo">Pacotes</h2>
+        <p>Combinações para manter escova, tratamento ou cor em dia sem pensar em cada agendamento. Cada pacote mostra a validade demonstrativa em dias; ao simular a ativação ou o primeiro uso, a página calcula a data de vencimento e os dias restantes, junto do contador de sessões.</p>
+      </div>
+      <div class="grade-pacotes" id="gradePacotes"></div>
+    </section>
+
+    <section class="secao" id="antes-depois" aria-labelledby="antesDepoisTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Antes e depois — com honestidade</p>
+        <h2 id="antesDepoisTitulo">Comparador demonstrativo</h2>
+        <p>Arraste o controle (ou use as setas do teclado) para comparar as duas texturas ilustrativas de fios.</p>
+      </div>
+      <figure class="comparador revelar" id="comparador">
+        <div class="comparador-palco" aria-hidden="true">
+          <div class="comparador-camada comparador-depois"><span>Depois (ilustrativo)</span></div>
+          <div class="comparador-camada comparador-antes"><span>Antes (ilustrativo)</span></div>
+          <div class="comparador-divisor"><span class="comparador-puxador">↔</span></div>
+        </div>
+        <label class="comparador-rotulo" for="comparadorControle">Comparar antes e depois demonstrativos</label>
+        <input type="range" id="comparadorControle" min="0" max="100" value="50" step="1"
+               aria-describedby="comparadorAviso" aria-valuetext="50% da imagem ilustrativa de antes visível">
+        <figcaption class="comparador-aviso" id="comparadorAviso">
+          <strong>Imagem demonstrativa/ilustrativa:</strong> são apenas gradientes e texturas gerados na página —
+          não é foto de cliente, não é um antes/depois real de cabelo e não representa resultado de corte, cor ou tratamento.
+          Resultados reais variam conforme cada cabelo e nenhum resultado é prometido.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="secao" id="descobrir" aria-labelledby="quizTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Não sabe por onde começar?</p>
+        <h2 id="quizTitulo">Qual cuidado seu cabelo pede?</h2>
+        <p>Três perguntas para sugerir um serviço, pacote ou a avaliação gratuita do nosso catálogo, com preço e duração. É só um ponto de partida para a conversa.</p>
+      </div>
+      <form class="quiz revelar" id="formQuiz" novalidate>
+        <fieldset class="quiz-pergunta">
+          <legend>1. Qual é o seu objetivo principal?</legend>
+          <label><input type="radio" name="quiz-objetivo" value="renovar"> Renovar o corte e a finalização</label>
+          <label><input type="radio" name="quiz-objetivo" value="cor"> Mudar ou retocar a cor</label>
+          <label><input type="radio" name="quiz-objetivo" value="tratar"> Tratar fios ressecados ou sensibilizados</label>
+          <label><input type="radio" name="quiz-objetivo" value="evento"> Preparar o cabelo para um evento</label>
+        </fieldset>
+        <fieldset class="quiz-pergunta">
+          <legend>2. Quanto tempo você tem para o atendimento?</legend>
+          <label><input type="radio" name="quiz-tempo" value="curto"> Até 45 minutos</label>
+          <label><input type="radio" name="quiz-tempo" value="medio"> Cerca de 1 hora a 1h30</label>
+          <label><input type="radio" name="quiz-tempo" value="longo"> 2 horas ou mais, sem pressa</label>
+        </fieldset>
+        <fieldset class="quiz-pergunta">
+          <legend>3. Com que frequência você quer se cuidar?</legend>
+          <label><input type="radio" name="quiz-frequencia" value="uma-vez"> Só desta vez, para conhecer</label>
+          <label><input type="radio" name="quiz-frequencia" value="mensal"> Com retorno regular</label>
+          <label><input type="radio" name="quiz-frequencia" value="pacote"> Quero constância, prefiro pacote</label>
+        </fieldset>
+        <p class="form-erro" id="quizErro" role="alert" hidden></p>
+        <button type="submit" class="botao botao-primario">Ver minha sugestão</button>
+        <div class="quiz-resultado" id="quizResultado" aria-live="polite" hidden></div>
+        <p class="quiz-aviso">Este quiz <strong>não é diagnóstico</strong> nem substitui a avaliação presencial do fio:
+          ele apenas cruza suas respostas com o catálogo. Histórico de química, teste de mecha (quando aplicável),
+          expectativas e o serviço certo são conversados na avaliação — e nenhum resultado é garantido.</p>
+      </form>
+    </section>
+
+    <section class="secao" id="estilos" aria-labelledby="estilosTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Inspiração de finalização</p>
+        <h2 id="estilosTitulo">Galeria de estilos ilustrativa</h2>
+        <p>Texturas desenhadas só com gradientes nesta página, para imaginar direções de finalização. Não são fotos de clientes.</p>
+      </div>
+      <div class="grade-estilos revelar">
+        <figure class="cartao-estilo estilo-ondas"><figcaption><strong>Ondas suaves</strong><span>Finalização com movimento para o dia a dia ou festa.</span></figcaption></figure>
+        <figure class="cartao-estilo estilo-liso"><figcaption><strong>Liso polido</strong><span>Escova alinhada, com acabamento limpo nas pontas.</span></figcaption></figure>
+        <figure class="cartao-estilo estilo-cachos"><figcaption><strong>Cachos definidos</strong><span>Finalização que respeita a curvatura natural do fio.</span></figcaption></figure>
+        <figure class="cartao-estilo estilo-coque"><figcaption><strong>Preso de festa</strong><span>Coque e penteados pensados para eventos e noivas.</span></figcaption></figure>
+      </div>
+      <p class="nota-secao revelar">Galeria demonstrativa/ilustrativa: nenhuma imagem é foto de cliente nem promessa de resultado. O que é possível no seu cabelo é conversado na avaliação.</p>
+    </section>
+
+    <section class="secao sobre" id="sobre" aria-labelledby="sobreTitulo">
+      <div class="sobre-arte revelar" aria-hidden="true">
+        <span class="sobre-painel sobre-painel-1"><em>cor</em></span>
+        <span class="sobre-painel sobre-painel-2"><em>corte</em></span>
+        <span class="sobre-painel sobre-painel-3"><em>tratamento</em></span>
+      </div>
+      <div class="sobre-texto revelar">
+        <p class="secao-selo">Sobre a Aurora</p>
+        <h2 id="sobreTitulo">Cabelo bonito começa<br>com escuta e avaliação</h2>
+        <p>A Aurora nasceu da ideia de que um bom salão não empurra tendência: ele entende seu fio, sua rotina e o tempo que você tem para cuidar em casa. Cada atendimento começa com essa conversa — e cor, mechas e alinhamento só avançam depois da avaliação do fio e, quando aplicável, do teste de mecha.</p>
+        <ul class="sobre-lista">
+          <li><strong>Avaliação antes da química</strong><span>Histórico do fio e teste de mecha quando o serviço pede.</span></li>
+          <li><strong>Profissional de preferência</strong><span>Você escolhe quem atende, ou deixa sem preferência.</span></li>
+          <li><strong>Preço claro</strong><span>Você sabe o valor antes de agendar, sem surpresa no caixa.</span></li>
+        </ul>
+        <a class="botao botao-primario" href="#agendar">Quero agendar</a>
+      </div>
+    </section>
+
+
+    <section class="secao prova" id="confianca" aria-labelledby="confiancaTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Confiança sem exagero</p>
+        <h2 id="confiancaTitulo">Como você confere antes de agendar</h2>
+        <p>Exemplo demonstrativo de prova social honesta: em vez de depoimentos inventados, esta página mostra o que dá para verificar aqui mesmo.</p>
+      </div>
+      <div class="grade-prova revelar">
+        <article class="cartao-prova"><strong>Preço e duração visíveis</strong><span>Cada serviço e pacote mostra o valor antes do agendamento, sem surpresa no caixa.</span></article>
+        <article class="cartao-prova"><strong>Avaliação antes da química</strong><span>Cor, mechas e alinhamento passam por análise do fio e teste de mecha quando aplicável.</span></article>
+        <article class="cartao-prova"><strong>Sem promessa de resultado</strong><span>Cada cabelo responde de um jeito — por isso nenhum resultado é garantido nesta página.</span></article>
+      </div>
+      <p class="nota-secao revelar">Espaço demonstrativo: depoimentos reais só entrariam aqui com autorização de cada cliente. Nenhum nome, avaliação ou depoimento fictício é exibido.</p>
+    </section>
+
+    <section class="secao" id="produtos" aria-labelledby="produtosTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Manutenção em casa</p>
+        <h2 id="produtosTitulo">Produtos demonstrativos</h2>
+        <p>Catálogo fictício de manutenção para montar uma sacola, conferir o total e simular o fechamento. Nenhuma venda real acontece nesta página e nenhum produto promete resultado: a indicação de uso depende do seu fio e da orientação na avaliação.</p>
+      </div>
+      <div class="produtos-barra revelar">
+        <p class="produtos-resumo" id="produtosResumo" aria-live="polite">Sacola vazia nesta demonstração.</p>
+        <button type="button" class="botao botao-primario" id="botaoAbrirSacola" aria-haspopup="dialog" aria-controls="sacolaDrawer">Ver sacola <span class="sacola-contagem" id="sacolaContagem">0</span></button>
+      </div>
+      <div class="grade-produtos revelar" id="gradeProdutos"></div>
+      <p class="produtos-feedback" id="produtosFeedback" aria-live="polite"></p>
+      <p class="nota-secao revelar">Preços, volumes e descrições fictícios. A sacola fica salva só neste navegador; ao finalizar, você passa pela etapa de pagamento demonstrativa e pode enviar o resumo para o WhatsApp fictício. Retirada ou entrega seriam combinadas na conversa, sem frete incluído nesta simulação.</p>
+    </section>
+
+    <section class="secao" id="orcamento" aria-labelledby="orcamentoTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Atendimento inicial</p>
+        <h2 id="orcamentoTitulo">Monte seu orçamento em perguntas rápidas</h2>
+        <p>Conte o que você procura e escolha os serviços: montamos o resumo com o total dos preços do catálogo demonstrativo e a mensagem pronta para o WhatsApp fictício.</p>
+      </div>
+      <div class="orcamento revelar">
+        <div class="campo">
+          <label for="orcObjetivo">O que você procura?</label>
+          <select id="orcObjetivo">
+            <option value="">Escolha…</option>
+            <option value="renovar o corte e a finalização">Renovar o corte e a finalização</option>
+            <option value="mudar ou retocar a cor">Mudar ou retocar a cor</option>
+            <option value="tratar os fios">Tratar os fios</option>
+            <option value="penteado para evento ou noiva">Penteado para evento ou noiva</option>
+            <option value="ainda não sei, quero orientação">Ainda não sei, quero orientação</option>
+          </select>
+        </div>
+        <fieldset class="orc-itens">
+          <legend>Quais serviços entram no orçamento?</legend>
+          <div id="orcLista"></div>
+        </fieldset>
+        <div class="campo-duplo">
+          <div class="campo">
+            <label for="orcPrazo">Quando você pretende começar?</label>
+            <select id="orcPrazo">
+              <option value="">Escolha…</option>
+              <option value="esta semana">Esta semana</option>
+              <option value="este mês">Este mês</option>
+              <option value="sem pressa, só pesquisando">Sem pressa, só pesquisando</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="orcNome">Seu nome <span class="opcional">(opcional)</span></label>
+            <input type="text" id="orcNome" autocomplete="name" placeholder="Como podemos te chamar?">
+          </div>
+        </div>
+        <div class="orc-resumo" id="orcResumo" aria-live="polite">
+          <p>Escolha pelo menos um serviço para ver o resumo e o total demonstrativo.</p>
+        </div>
+        <div class="orc-acoes">
+          <a class="botao botao-whatsapp orc-whats" id="orcWhats" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar orçamento pelo WhatsApp (fictício)</a>
+          <button type="button" class="botao botao-secundario" id="orcCopiar" disabled>Copiar resumo</button>
+        </div>
+        <p class="orc-feedback" id="orcFeedback" aria-live="polite"></p>
+        <p class="nota-secao">Orçamento demonstrativo, sem compromisso: o total soma os preços fictícios do catálogo desta página.
+          O valor final e a indicação de cada serviço são confirmados na avaliação do fio — resultados variam conforme cada cabelo e nenhum é prometido.</p>
+      </div>
+    </section>
+
+    <section class="secao agendar" id="agendar" aria-labelledby="agendarTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Agende em menos de um minuto</p>
+        <h2 id="agendarTitulo">Escolha seu momento</h2>
+        <p>Selecione o serviço, a profissional, o dia e o horário de preferência e escolha como pagar. Depois, confirmamos tudo pelo WhatsApp com a mensagem pronta.</p>
+      </div>
+
+      <div class="avaliacao-destaque revelar">
+        <div>
+          <strong>Primeira visita? Comece pela avaliação gratuita</strong>
+          <span>Conversa demonstrativa de 30 minutos para analisar o fio, ouvir seu histórico e indicar o caminho certo — com teste de mecha demonstrativo quando aplicável. R$ 0, sem pagamento e sem compromisso. Nenhum resultado é prometido.</span>
+        </div>
+        <button type="button" class="botao botao-avaliacao js-avaliacao">Agendar avaliação gratuita</button>
+      </div>
+
+      <div class="avaliacao-destaque teste-destaque revelar">
+        <div>
+          <strong>Vai fazer cor, mechas, balayage ou alinhamento?</strong>
+          <span>Agende antes o teste de mecha demonstrativo: R$ 0, sem pagamento, para avaliar uma mecha e conversar sobre o que é possível no seu fio. O teste não garante resultado e pode indicar tratar ou esperar.</span>
+        </div>
+        <button type="button" class="botao botao-avaliacao js-teste-mecha">Agendar teste de mecha</button>
+      </div>
+
+      <div class="aviso-retorno" id="avisoRetorno" role="status" hidden>
+        <div>
+          <strong>Sugestão de retorno (demonstrativa)</strong>
+          <p id="avisoRetornoTexto"></p>
+          <p class="aviso-retorno-nota">Este aviso fica salvo só neste navegador. Nada foi enviado automaticamente.</p>
+        </div>
+        <div class="aviso-retorno-acoes">
+          <button type="button" class="botao botao-primario" id="avisoRetornoAgendar">Agendar retorno</button>
+          <button type="button" class="botao botao-secundario" id="avisoRetornoDispensar">Dispensar aviso</button>
+        </div>
+      </div>
+
+      <form class="form-agendar revelar" id="formAgendar" novalidate>
+        <div class="campo">
+          <label for="campoServico">Serviço</label>
+          <select id="campoServico" required aria-required="true" aria-describedby="notaAvaliacao notaTesteMecha"></select>
+          <p class="campo-ajuda" id="notaAvaliacao" hidden>Avaliação gratuita demonstrativa (R$ 0): análise do fio e teste de mecha demonstrativo quando aplicável. Você confirma o horário pelo WhatsApp, sem etapa de pagamento.</p>
+          <p class="campo-ajuda" id="notaTesteMecha" hidden>Teste de mecha demonstrativo (R$ 0, sem pagamento): indicado antes de cor, mechas, balayage e alinhamento. Ele orienta a decisão, mas não garante resultado — pode indicar tratar, esperar ou não fazer a química.</p>
+        </div>
+        <div class="campo">
+          <label for="campoProfissional">Profissional de preferência</label>
+          <select id="campoProfissional" aria-describedby="ajudaProfissional"></select>
+          <p class="campo-ajuda" id="ajudaProfissional">Nomes fictícios, apenas para demonstrar a escolha. A disponibilidade é confirmada na conversa.</p>
+        </div>
+        <div class="campo-duplo">
+          <div class="campo">
+            <label for="campoData">Data preferida</label>
+            <input type="date" id="campoData" required aria-required="true">
+          </div>
+          <div class="campo">
+            <label for="campoHorario">Horário preferido</label>
+            <select id="campoHorario" required aria-required="true">
+              <option value="">Escolha…</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo-duplo">
+          <div class="campo">
+            <label for="campoNome">Seu nome</label>
+            <input type="text" id="campoNome" autocomplete="name" placeholder="Como podemos te chamar?">
+          </div>
+          <div class="campo">
+            <label for="campoObs">Observações <span class="opcional">(opcional)</span></label>
+            <input type="text" id="campoObs" placeholder="Ex.: primeira vez, já fiz mechas antes…">
+          </div>
+        </div>
+        <p class="form-erro" id="formErro" role="alert" hidden></p>
+        <div class="resumo" id="resumo" aria-live="polite"></div>
+        <button type="submit" class="botao botao-whatsapp" id="botaoEnviarAgendamento">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+          <span id="textoEnviarAgendamento">Continuar para o pagamento</span>
+        </button>
+        <p class="form-nota">O horário é uma preferência: confirmamos a disponibilidade na conversa. Se o dia escolhido não tiver vaga, sugerimos as opções mais próximas.</p>
+      </form>
+    </section>
+
+    <section class="secao" id="historico-cor" aria-labelledby="historicoTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Seu registro, no seu aparelho</p>
+        <h2 id="historicoTitulo">Histórico de cor e fórmula</h2>
+        <p>Anote data, serviço/cor e a fórmula ou observações de cada atendimento para lembrar o que foi feito. É um registro demonstrativo, digitado por você.</p>
+      </div>
+      <div class="historico revelar">
+        <p class="historico-privacidade"><strong>Privacidade demonstrativa:</strong> as anotações ficam salvas só neste navegador (neste aparelho). Nada é enviado para servidor, WhatsApp ou qualquer outra pessoa por esta página. Evite digitar dados pessoais que você não queira guardar aqui; você pode excluir uma anotação ou apagar tudo quando quiser.</p>
+        <p class="historico-exemplo"><strong>Exemplo fictício (não é salvo):</strong> data de exemplo — Balayage demonstrativa — fórmula de exemplo anotada pela profissional — observação: fazer teste de mecha antes do próximo clareamento.</p>
+        <form class="historico-form" id="formHistorico" novalidate>
+          <div class="campo-duplo">
+            <div class="campo">
+              <label for="histData">Data do atendimento</label>
+              <input type="date" id="histData" required aria-required="true">
+            </div>
+            <div class="campo">
+              <label for="histServico">Serviço / cor</label>
+              <input type="text" id="histServico" maxlength="80" required aria-required="true" placeholder="Ex.: retoque de raiz demonstrativo" autocomplete="off">
+            </div>
+          </div>
+          <div class="campo">
+            <label for="histFormula">Fórmula anotada <span class="opcional">(se você tiver)</span></label>
+            <input type="text" id="histFormula" maxlength="300" placeholder="Ex.: fórmula fictícia informada no atendimento" autocomplete="off" aria-describedby="histAjuda">
+          </div>
+          <div class="campo">
+            <label for="histObs">Observações <span class="opcional">(opcional)</span></label>
+            <textarea id="histObs" rows="3" maxlength="300" placeholder="Ex.: como o fio reagiu, cuidados combinados, próximo passo…" aria-describedby="histAjuda"></textarea>
+            <p class="campo-ajuda" id="histAjuda">Preencha a fórmula, as observações ou as duas. Não anote senhas nem documentos.</p>
+          </div>
+          <p class="form-erro" id="histErro" role="alert" hidden></p>
+          <button type="submit" class="botao botao-primario">Salvar anotação neste navegador</button>
+        </form>
+        <div class="historico-cabecalho-lista">
+          <h3>Suas anotações</h3>
+          <p id="histContagem" aria-live="polite">Nenhuma anotação salva ainda.</p>
+        </div>
+        <div class="historico-lista" id="histLista"></div>
+        <p class="historico-vazio" id="histVazio">Nenhuma anotação por aqui ainda. Quando você salvar a primeira, ela aparece nesta lista — só neste navegador.</p>
+        <div class="historico-acoes">
+          <button type="button" class="botao botao-secundario" id="histApagarTudo" disabled>Apagar todas as anotações</button>
+        </div>
+        <div class="historico-confirmar" id="histConfirmarApagar" role="group" aria-labelledby="histConfirmarTitulo" hidden>
+          <p id="histConfirmarTitulo"><strong>Apagar todas as anotações deste navegador?</strong> Não dá para desfazer nesta demonstração.</p>
+          <div class="historico-confirmar-acoes">
+            <button type="button" class="botao botao-secundario" id="histCancelarApagar">Cancelar</button>
+            <button type="button" class="botao botao-primario" id="histConfirmarApagarBotao">Sim, apagar tudo</button>
+          </div>
+        </div>
+        <p class="historico-feedback" id="histFeedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="secao" id="indicacao" aria-labelledby="indicacaoTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Indique uma amiga</p>
+        <h2 id="indicacaoTitulo">Indicação premiada demonstrativa</h2>
+        <p>Exemplo fictício de como um programa de indicação poderia funcionar. Gere um código local, copie a mensagem pronta e veja o fluxo — nenhum prêmio real é garantido nesta demonstração.</p>
+      </div>
+      <div class="grade-indicacao revelar">
+        <article class="cartao-indicacao">
+          <strong>Quem indica</strong>
+          <span>Benefício fictício de exemplo: R$ 30 de crédito demonstrativo em um serviço, liberado depois do primeiro atendimento pago da amiga indicada.</span>
+        </article>
+        <article class="cartao-indicacao">
+          <strong>Quem é indicada</strong>
+          <span>Benefício fictício de exemplo: R$ 20 de desconto demonstrativo no primeiro serviço, usando o código na conversa de agendamento.</span>
+        </article>
+        <article class="cartao-indicacao">
+          <strong>Regras de exemplo</strong>
+          <span>Validade fictícia de 60 dias, um benefício por pessoa indicada e sem acumular com pacotes. Num salão real, as regras seriam confirmadas antes de valer.</span>
+        </article>
+      </div>
+      <div class="indicacao-gerador revelar">
+        <p class="indicacao-chegou" id="indicacaoChegou" role="status" hidden></p>
+        <div class="indicacao-acoes-topo">
+          <button type="button" class="botao botao-primario" id="indicacaoGerar">Gerar meu código demonstrativo</button>
+          <p>O código é gerado neste navegador, sem nome, telefone ou qualquer dado pessoal, e fica salvo só aqui para você reutilizar.</p>
+        </div>
+        <div class="campo">
+          <label for="indicacaoCodigo">Seu código demonstrativo</label>
+          <span class="indicacao-copia">
+            <input type="text" id="indicacaoCodigo" readonly placeholder="Toque em gerar para criar o código" autocomplete="off">
+            <button type="button" class="botao botao-secundario" id="indicacaoCopiarCodigo" disabled>Copiar código</button>
+          </span>
+        </div>
+        <div class="campo">
+          <label for="indicacaoLink">Link demonstrativo com o código</label>
+          <span class="indicacao-copia">
+            <input type="text" id="indicacaoLink" readonly placeholder="O link aparece junto do código" autocomplete="off">
+            <button type="button" class="botao botao-secundario" id="indicacaoCopiarLink" disabled>Copiar link</button>
+          </span>
+        </div>
+        <div class="campo">
+          <label for="indicacaoMensagem">Mensagem pronta para compartilhar</label>
+          <textarea id="indicacaoMensagem" rows="5" readonly placeholder="A mensagem pronta aparece aqui depois de gerar o código."></textarea>
+        </div>
+        <div class="indicacao-acoes">
+          <a class="botao botao-whatsapp indicacao-whats" id="indicacaoWhats" href="#" target="_blank" rel="noopener" aria-disabled="true" tabindex="-1">Abrir mensagem no WhatsApp (fictício)</a>
+          <button type="button" class="botao botao-secundario" id="indicacaoCopiarMensagem" disabled>Copiar mensagem</button>
+        </div>
+        <p class="indicacao-feedback" id="indicacaoFeedback" aria-live="polite"></p>
+        <p class="nota-secao">Demonstração: valores, prazos e benefícios são fictícios e nenhum prêmio real é garantido. A mensagem leva o aviso de demonstração para ninguém confundir com uma promoção real.</p>
+      </div>
+    </section>
+
+    <section class="secao" id="horarios" aria-labelledby="horariosTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Quando estamos aqui</p>
+        <h2 id="horariosTitulo">Horários de atendimento</h2>
+      </div>
+      <div class="grade-horarios revelar">
+        <div class="cartao-horario"><strong>Segunda a sexta</strong><span>9h às 19h</span></div>
+        <div class="cartao-horario"><strong>Sábado</strong><span>9h às 15h</span></div>
+        <div class="cartao-horario"><strong>Domingo</strong><span>Fechado — dia de descansar</span></div>
+      </div>
+    </section>
+
+    <section class="secao" id="faq" aria-labelledby="faqTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Antes de agendar</p>
+        <h2 id="faqTitulo">Perguntas frequentes</h2>
+      </div>
+      <div class="faq revelar">
+        <details>
+          <summary>Preciso fazer avaliação e teste de mecha antes de cor ou mechas?</summary>
+          <p>Para cor, mechas, balayage e alinhamento, recomendamos sim. Nesta demonstração, a avaliação da primeira visita é gratuita (R$ 0, sem pagamento): analisamos o fio, seu histórico de química e, quando aplicável, fazemos o teste de mecha demonstrativo antes de decidir. Se o fio não estiver pronto, a orientação é tratar primeiro.</p>
+        </details>
+        <details>
+          <summary>Como funciona o agendamento pelo WhatsApp?</summary>
+          <p>Você escolhe serviço, profissional, dia e horário de preferência aqui na página e envia. A mensagem chega pronta no nosso WhatsApp e confirmamos a disponibilidade na conversa. Se não houver vaga no horário escolhido, sugerimos alternativas próximas.</p>
+        </details>
+        <details>
+          <summary>Posso remarcar ou cancelar?</summary>
+          <p>Pode. Pedimos apenas que avise com pelo menos 4 horas de antecedência pelo WhatsApp, para conseguirmos oferecer o horário a outra cliente. Serviços longos, como mechas, pedem o máximo de antecedência possível.</p>
+        </details>
+        <details>
+          <summary>Quais formas de pagamento vocês aceitam?</summary>
+          <p>Pix, cartão de crédito em até 6x (demonstrativo nesta página) ou pagamento no local, no dia do atendimento. Você escolhe na etapa de pagamento do agendamento. Nesta demonstração, nenhum pagamento real é processado.</p>
+        </details>
+        <details>
+          <summary>Como mantenho o cabelo em casa entre as visitas?</summary>
+          <p>Na avaliação e ao final do atendimento, orientamos a rotina simples para o seu tipo de fio: frequência de lavagem, hidratação em casa e proteção térmica antes de secador ou chapinha. A manutenção certa ajuda, mas não transforma o resultado em garantia.</p>
+        </details>
+        <details>
+          <summary>Os resultados são garantidos?</summary>
+          <p>Nenhum salão sério promete resultado garantido, porque cada cabelo tem textura, histórico e limites próprios — principalmente em clareamento e alinhamento. O que garantimos é avaliação honesta, teste de mecha quando aplicável e a conversa clara sobre o que é possível no seu fio.</p>
+        </details>
+        <details>
+          <summary>Como agendo só o teste de mecha?</summary>
+          <p>Na seção <a href="#teste-mecha">Teste de mecha</a> ou no agendamento, escolha “Teste de mecha demonstrativo”: é um horário próprio de R$ 0 nesta demonstração, sem etapa de pagamento. Ele é indicado antes de cor, mechas, balayage e alinhamento, orienta a decisão e não garante resultado — pode indicar tratar, esperar ou não fazer a química.</p>
+        </details>
+        <details>
+          <summary>Os pacotes têm vencimento?</summary>
+          <p>Nesta demonstração, sim: cada pacote mostra a validade em dias a partir da ativação simulada. Ao simular a ativação ou o primeiro uso, a página mostra a data de vencimento e os dias restantes junto do contador de sessões, salvo só neste navegador. Num salão real, validade e saldo viriam do cadastro da cliente.</p>
+        </details>
+        <details>
+          <summary>Posso comprar produtos de manutenção aqui?</summary>
+          <p>Você pode montar uma sacola com o catálogo fictício da seção <a href="#produtos">Produtos</a> e simular o fechamento, mas nenhuma venda real acontece nesta página. Os produtos não prometem resultado: a indicação de uso depende do seu fio e da orientação na avaliação.</p>
+        </details>
+        <details>
+          <summary>Onde fica meu histórico de cor e fórmula?</summary>
+          <p>Só neste navegador, neste aparelho. Na seção <a href="#historico-cor">Meu histórico</a>, nada é enviado para servidor ou WhatsApp por esta página, e você pode excluir uma anotação ou apagar tudo quando quiser.</p>
+        </details>
+        <details>
+          <summary>A indicação premiada vale de verdade?</summary>
+          <p>Não nesta página: é uma demonstração com benefícios e regras fictícios, código gerado localmente sem dado pessoal e nenhum prêmio real garantido. Num salão real, as condições seriam confirmadas antes de qualquer benefício valer.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p class="rodape-logo">Aurora <em>Cabelos</em></p>
+    <p>Corte, cor e tratamento para o seu cabelo, com avaliação e preço claro.</p>
+    <p class="rodape-links"><a href="#descobrir">Descobrir seu cuidado</a> · <a href="#estilos">Estilos</a> · <a href="#orcamento">Orçamento</a> · <a href="#produtos">Produtos</a> · <a href="#historico-cor">Meu histórico</a> · <a href="#indicacao">Indicação</a></p>
+    <p class="rodape-demo">Projeto demonstrativo de portfólio — marca, preços, horários, profissionais e contato fictícios.</p>
+  </footer>
+
+  <a class="whatsapp-flutuante" href="#agendar" aria-label="Ir para o agendamento pelo WhatsApp">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+  </a>
+
+
+  <nav class="barra-mobile" aria-label="Ações rápidas">
+    <a class="barra-mobile-principal" href="#agendar">Agendar horário</a>
+    <a class="barra-mobile-secundario" href="#pacotes">Ver pacotes</a>
+  </nav>
+
+<!-- Sacola demonstrativa de produtos: nenhuma venda real é feita nesta página. -->
+<dialog class="sacola-drawer" id="sacolaDrawer" aria-labelledby="sacolaTitulo" aria-describedby="sacolaAviso">
+  <div class="sacola-caixa">
+    <div class="sacola-cabecalho">
+      <h2 id="sacolaTitulo" tabindex="-1">Sua sacola demonstrativa</h2>
+      <button type="button" class="sacola-fechar" id="sacolaFechar" aria-label="Fechar sacola">✕</button>
+    </div>
+    <p class="sacola-aviso" id="sacolaAviso" role="note"><strong>Demonstração:</strong> catálogo e preços fictícios, nenhuma venda real. A sacola fica salva só neste navegador e nenhum produto promete resultado.</p>
+    <div class="sacola-itens" id="sacolaItens"></div>
+    <p class="sacola-vazia" id="sacolaVazia">Sua sacola está vazia. Adicione um produto de manutenção para ver a simulação aqui.</p>
+    <dl class="sacola-totais" aria-live="polite">
+      <div><dt>Subtotal demonstrativo</dt><dd id="sacolaSubtotal">R$ 0</dd></div>
+      <div><dt>Retirada / entrega</dt><dd>A combinar (não incluído)</dd></div>
+      <div class="sacola-total-linha"><dt>Total demonstrativo</dt><dd id="sacolaTotal">R$ 0</dd></div>
+    </dl>
+    <p class="sacola-feedback" id="sacolaFeedback" aria-live="polite"></p>
+    <button type="button" class="botao botao-primario sacola-finalizar" id="sacolaFinalizar" disabled>Finalizar compra demonstrativa</button>
+    <button type="button" class="botao botao-secundario sacola-continuar" id="sacolaContinuar">Continuar vendo produtos</button>
+  </div>
+</dialog>
+
+<!-- Etapa de pagamento demonstrativa: nenhum pagamento real é processado nesta página. -->
+<dialog class="pgto-modal" id="pgto-modal" aria-labelledby="pgto-titulo" aria-describedby="pgto-aviso">
+  <div class="pgto-caixa">
+    <button type="button" class="pgto-fechar" id="pgto-fechar" aria-label="Fechar pagamento">✕</button>
+
+    <div id="pgto-etapa">
+      <h2 id="pgto-titulo" tabindex="-1">Pagamento</h2>
+      <p class="pgto-aviso" id="pgto-aviso" role="note">⚠️ <strong>Demonstração:</strong> nenhum pagamento real é processado aqui. Não digite dados reais de cartão — use apenas os dados de teste indicados.</p>
+      <p class="pgto-total-linha">Total a pagar <strong id="pgto-total">R$ 0,00</strong></p>
+
+      <fieldset class="pgto-opcoes">
+        <legend>Como você quer pagar?</legend>
+        <label class="pgto-opcao"><input type="radio" name="pgto-forma" value="pix" checked> <span><strong>Pix</strong><small>Aprovação imediata (demonstrativo)</small></span></label>
+        <label class="pgto-opcao"><input type="radio" name="pgto-forma" value="cartao"> <span><strong>Cartão de crédito</strong><small>Parcele em até 6x (demonstrativo)</small></span></label>
+        <label class="pgto-opcao"><input type="radio" name="pgto-forma" value="local"> <span><strong>Pagar no local</strong><small>Você paga no salão, no dia do atendimento.</small></span></label>
+      </fieldset>
+
+      <div class="pgto-painel" id="pgto-painel-pix">
+        <canvas id="pgto-qr" width="168" height="168" role="img" aria-label="QR Code ilustrativo de demonstração, sem valor de pagamento"></canvas>
+        <p class="pgto-qr-legenda">QR Code ilustrativo — não é um código de pagamento válido.</p>
+        <label class="pgto-campo">Pix copia e cola (fictício)
+          <span class="pgto-copia">
+            <input type="text" id="pgto-codigo-pix" readonly value="00020126DEMONSTRACAO-SEM-VALOR-NAO-PAGUE5204000053039865802BR6304DEMO">
+            <button type="button" id="pgto-copiar">Copiar</button>
+          </span>
+        </label>
+      </div>
+
+      <div class="pgto-painel" id="pgto-painel-cartao" hidden>
+        <p class="pgto-dica">Para testar, use o cartão fictício <strong>4242 4242 4242 4242</strong>, qualquer nome, validade futura e CVV de 3 dígitos. Os dados ficam só nesta tela: nada é enviado nem armazenado.</p>
+        <label class="pgto-campo">Número do cartão
+          <input type="text" id="pgto-cartao-numero" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" maxlength="19">
+        </label>
+        <label class="pgto-campo">Nome impresso no cartão
+          <input type="text" id="pgto-cartao-nome" autocomplete="off" placeholder="Nome de teste">
+        </label>
+        <div class="pgto-duplo">
+          <label class="pgto-campo">Validade (MM/AA)
+            <input type="text" id="pgto-cartao-validade" inputmode="numeric" autocomplete="off" placeholder="12/30" maxlength="5">
+          </label>
+          <label class="pgto-campo">CVV
+            <input type="text" id="pgto-cartao-cvv" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4">
+          </label>
+        </div>
+        <label class="pgto-campo">Parcelas
+          <select id="pgto-parcelas"></select>
+        </label>
+      </div>
+
+      <div class="pgto-painel" id="pgto-painel-local" hidden>
+        <p>Você paga no salão, no dia do atendimento. Aceitamos Pix, cartão e dinheiro no ato — esta opção só registra a sua preferência no pedido demonstrativo.</p>
+      </div>
+
+      <p class="pgto-erro" id="pgto-erro" role="alert" hidden></p>
+      <button type="button" class="pgto-confirmar" id="pgto-confirmar">Confirmar pagamento (demonstração)</button>
+    </div>
+
+    <div id="pgto-confirmacao" hidden>
+      <p class="pgto-check" aria-hidden="true">✓</p>
+      <h2 id="pgto-confirmacao-titulo" tabindex="-1">Pedido demonstrativo confirmado!</h2>
+      <p class="pgto-aviso" id="pgto-confirmacao-aviso" role="note">Isto foi uma simulação: <strong>nenhum pagamento foi processado</strong> e nenhum pedido real foi enviado.</p>
+      <dl class="pgto-resumo">
+        <div><dt>Número do pedido</dt><dd id="pgto-numero-pedido">DEMO-000000</dd></div>
+        <div><dt>Forma de pagamento</dt><dd id="pgto-forma-resumo">—</dd></div>
+        <div><dt>Total</dt><dd id="pgto-total-resumo">—</dd></div>
+      </dl>
+
+      <div class="lembrete" id="lembrete">
+        <h3>Lembrete do seu horário</h3>
+        <p class="lembrete-nota">Mensagem pronta de lembrete (demonstrativa): nada é enviado automaticamente. Você pode copiar o texto ou abrir o WhatsApp fictício desta demonstração para ver como ficaria.</p>
+        <p class="lembrete-texto" id="lembrete-texto">—</p>
+        <div class="lembrete-acoes">
+          <a class="pgto-confirmar pgto-whats lembrete-whats" id="lembrete-whats" href="#" target="_blank" rel="noopener">Abrir lembrete no WhatsApp (fictício)</a>
+          <button type="button" class="pgto-secundario" id="lembrete-copiar">Copiar texto do lembrete</button>
+        </div>
+        <p class="lembrete-feedback" id="lembrete-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="lembrete retorno" id="retorno">
+        <h3>Lembrete de retorno (demonstrativo)</h3>
+        <p class="lembrete-nota">Sugestão de retorno conforme o que foi agendado (o teste de mecha sugere conversar em poucos dias; os demais serviços, em 30 a 45 dias nesta demonstração), com a data já calculada. É só uma demonstração: <strong>nada é enviado automaticamente</strong> e nenhum compromisso é criado. A última visita fica salva apenas neste navegador para mostrar o aviso quando você voltar.</p>
+        <p class="lembrete-texto" id="retorno-texto">—</p>
+        <div class="lembrete-acoes">
+          <a class="pgto-confirmar pgto-whats lembrete-whats" id="retorno-whats" href="#" target="_blank" rel="noopener">Abrir retorno no WhatsApp (fictício)</a>
+          <button type="button" class="pgto-secundario" id="retorno-copiar">Copiar texto do retorno</button>
+        </div>
+        <p class="lembrete-feedback" id="retorno-feedback" aria-live="polite"></p>
+      </div>
+      <button type="button" class="pgto-confirmar pgto-whats" id="pgto-enviar-whats">Enviar também pelo WhatsApp</button>
+      <button type="button" class="pgto-secundario" id="pgto-novo">Fazer novo pedido</button>
+      <button type="button" class="pgto-secundario" id="pgto-fechar-2">Fechar</button>
+    </div>
+  </div>
+</dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
