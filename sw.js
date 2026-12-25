@@ -1,7 +1,7 @@
 // Aurora Cabelos (demonstração) — cache para internet fraca/offline.
 // Guarda só o essencial da própria página, neste aparelho.
 // Para atualizar o conteúdo guardado, troque a versão abaixo.
-const CACHE = "aurora-cabelos-demo-v3";
+const CACHE = "aurora-cabelos-demo-v4";
 const ESSENCIAIS = [
   "./",
   "index.html",

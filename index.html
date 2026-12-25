@@ -52,6 +52,7 @@
       <a href="#pacotes">Pacotes</a>
       <a href="#produtos">Produtos</a>
       <a href="#historico-cor">Meu histórico</a>
+      <a href="#meu-dia">Meu dia</a>
       <a href="#indicacao">Indicação</a>
       <a href="#faq">Dúvidas</a>
       <a class="menu-cta" href="#agendar">Agendar horário</a>
@@ -407,6 +408,20 @@
             <input type="text" id="campoObs" placeholder="Ex.: primeira vez, já fiz mechas antes…">
           </div>
         </div>
+        <fieldset class="quando-pagar" id="campoQuandoPagar">
+          <legend>Como você quer pagar?</legend>
+          <div class="quando-pagar-opcoes">
+            <label class="quando-pagar-opcao">
+              <input type="radio" name="quandoPagar" value="agora" checked>
+              <span><strong>Pagar agora</strong><small>Pix ou cartão aqui no site (demonstrativo) e horário já garantido.</small></span>
+            </label>
+            <label class="quando-pagar-opcao">
+              <input type="radio" name="quandoPagar" value="no-dia">
+              <span><strong>Pagar no dia</strong><small>Só agenda agora e paga no dia do atendimento, sem etapa de pagamento.</small></span>
+            </label>
+          </div>
+          <p class="campo-ajuda">A escolha aparece no resumo abaixo, na confirmação e na mensagem do WhatsApp. Nesta demonstração, nenhum pagamento real é processado.</p>
+        </fieldset>
         <p class="form-erro" id="formErro" role="alert" hidden></p>
         <div class="resumo" id="resumo" aria-live="polite"></div>
         <button type="submit" class="botao botao-whatsapp" id="botaoEnviarAgendamento">
@@ -415,6 +430,50 @@
         </button>
         <p class="form-nota">Você já vê os horários livres e ocupados na agenda da semana acima e escolhe um horário livre. Nesta demonstração, os ocupados são fictícios, gerados na página; num salão real, a agenda viria do sistema do salão e a confirmação final do horário seguiria pelo WhatsApp.</p>
       </form>
+    </section>
+
+    <section class="secao meu-dia" id="meu-dia" aria-labelledby="meuDiaTitulo">
+      <div class="secao-cabecalho revelar">
+        <p class="secao-selo">Área do profissional (demonstrativa)</p>
+        <h2 id="meuDiaTitulo">Meu dia</h2>
+        <p>É assim que o profissional acorda e já vê o dia organizado: atendimentos com horário, cliente e serviço, lembrete do próximo atendimento, produtos vendidos pelo site no dia e o total demonstrativo. <strong>Clientes, produtos e valores são fictícios</strong>, gerados nesta página a partir da mesma agenda demonstrativa da semana — num projeto real, viriam do sistema da salão, com acesso só do profissional.</p>
+      </div>
+
+      <div class="meu-dia-painel revelar">
+        <div class="meu-dia-controles">
+          <div class="campo meu-dia-campo">
+            <label for="meuDiaProfissional">Profissional</label>
+            <select id="meuDiaProfissional"></select>
+          </div>
+          <div class="meu-dia-profissionais" id="meuDiaProfissionais" role="group" aria-label="Trocar de profissional"></div>
+          <div class="meu-dia-datas">
+            <button type="button" class="botao botao-secundario botao-compacto" id="meuDiaAnterior" aria-label="Ver o dia anterior">‹ Dia anterior</button>
+            <div class="campo meu-dia-campo">
+              <label for="meuDiaData">Dia</label>
+              <input type="date" id="meuDiaData">
+            </div>
+            <button type="button" class="botao botao-secundario botao-compacto" id="meuDiaHoje">Hoje</button>
+            <button type="button" class="botao botao-secundario botao-compacto" id="meuDiaProximo" aria-label="Ver o próximo dia">Próximo dia ›</button>
+          </div>
+        </div>
+
+        <p class="meu-dia-resumo" id="meuDiaResumo" aria-live="polite"></p>
+        <div class="meu-dia-cartoes" id="meuDiaCartoes"></div>
+        <p class="meu-dia-lembrete" id="meuDiaLembrete" role="status"></p>
+
+        <div class="meu-dia-colunas">
+          <div class="meu-dia-bloco">
+            <h3>Agenda do dia <span class="agenda-selo">demonstrativo</span></h3>
+            <ol class="meu-dia-agenda" id="meuDiaAgenda"></ol>
+          </div>
+          <div class="meu-dia-bloco">
+            <h3>Produtos vendidos pelo site no dia <span class="agenda-selo">fictício</span></h3>
+            <ul class="meu-dia-produtos" id="meuDiaProdutos"></ul>
+            <dl class="meu-dia-totais" id="meuDiaTotais"></dl>
+          </div>
+        </div>
+        <p class="campo-ajuda">Demonstração: nenhum cliente real, venda real ou lembrete automático existe nesta página. Num projeto real, esta área teria login do profissional e os dados viriam dos agendamentos e pedidos confirmados no sistema.</p>
+      </div>
     </section>
 
     <section class="secao" id="historico-cor" aria-labelledby="historicoTitulo">
@@ -591,6 +650,10 @@
         <details>
           <summary>A indicação premiada vale de verdade?</summary>
           <p>Não nesta página: é uma demonstração com benefícios e regras fictícios, código gerado localmente sem dado pessoal e nenhum prêmio real garantido. Num salão real, as condições seriam confirmadas antes de qualquer benefício valer.</p>
+        </details>
+        <details>
+          <summary>O que é a área “Meu dia” do profissional?</summary>
+          <p>É a demonstração da área do profissional: ao acordar, ele vê a agenda do dia organizada (horários, clientes e serviços), o lembrete do próximo atendimento, os produtos vendidos pelo site no dia e o total demonstrativo, navegando entre profissionais e dias. Nesta página, clientes, produtos e valores são fictícios; num projeto real, a área teria login do profissional e dados do sistema da salão.</p>
         </details>
       </div>
     </section>

@@ -843,11 +843,14 @@ function atualizarResumo() {
   const item = buscarItem(campoServico.value);
   notaAvaliacao.hidden = !(item && item.tipo === "avaliacao");
   if (notaTesteMecha) notaTesteMecha.hidden = !(item && item.tipo === "teste-mecha");
+  document.getElementById("campoQuandoPagar").hidden = Boolean(item && item.gratuita);
   textoEnviarAgendamento.textContent = item && item.tipo === "teste-mecha"
     ? "Confirmar teste de mecha gratuito pelo WhatsApp"
     : item && item.gratuita
       ? "Confirmar avaliação gratuita pelo WhatsApp"
-      : "Continuar para o pagamento";
+      : quandoPagarSelecionado() === "no-dia"
+        ? "Confirmar agendamento — pagar no dia"
+        : "Continuar para o pagamento (pagar agora)";
   if (!item) {
     resumoEl.classList.remove("visivel");
     resumoEl.innerHTML = "";
@@ -866,6 +869,7 @@ function atualizarResumo() {
   } else {
     texto += ` — agora toque em um horário livre na agenda da semana`;
   }
+  if (!item.gratuita) texto += ` — <strong>${rotuloQuandoPagar(item)}</strong>`;
   resumoEl.innerHTML = texto + ".";
   resumoEl.classList.add("visivel");
 }
@@ -991,7 +995,21 @@ document.getElementById("formAgendar").addEventListener("submit", (evento) => {
     return;
   }
 
-  // Etapa de pagamento demonstrativa antes de confirmar pelo WhatsApp.
+  window.quandoPagarDemo = quandoPagarSelecionado();
+  if (window.quandoPagarDemo === "no-dia") {
+    // Só agenda agora e paga no dia: confirmação direta, sem Pix/cartão.
+    window.formaPagamentoDemo =
+      `Pagar no dia do atendimento (${formatarPreco(item.preco)}) — nada pago agora (demonstrativo)`;
+    abrirConfirmacaoSemPagamento(aoEnviarWhats, aoNovoPedido, {
+      total: item.preco,
+      rotulo: window.formaPagamentoDemo,
+      titulo: "Agendamento demonstrativo registrado — pagar no dia!",
+      aviso: "Você escolheu <strong>pagar no dia do atendimento</strong>: nenhuma etapa de pagamento foi aberta, <strong>nenhum pagamento foi processado</strong> e nenhum agendamento real foi enviado. Confirme o horário pelo WhatsApp fictício abaixo — a mensagem já leva essa escolha."
+    });
+    return;
+  }
+
+  // Pagar agora: etapa Pix/cartão demonstrativa antes do WhatsApp.
   abrirPagamentoDemo(item.preco, aoEnviarWhats, aoNovoPedido);
 });
 
@@ -1018,6 +1036,9 @@ campoHorario.addEventListener("change", () => {
   mostrarErro("");
   atualizarResumo();
 });
+
+document.querySelectorAll('input[name="quandoPagar"]').forEach((radio) =>
+  radio.addEventListener("change", atualizarResumo));
 
 /* ---------- Menu móvel ---------- */
 const menuBotao = document.getElementById("menuBotao");
@@ -1127,6 +1148,8 @@ function abrirPagamentoDemo(total, aoEnviarWhats, aoNovoPedido, opcoes) {
   document.getElementById("pgto-etapa").hidden = false;
   document.getElementById("pgto-confirmacao").hidden = true;
   document.querySelector('input[name="pgto-forma"][value="pix"]').checked = true;
+  const opcaoLocal = document.querySelector('input[name="pgto-forma"][value="local"]');
+  if (opcaoLocal) opcaoLocal.closest("label").hidden = pagamentoDemo.contexto === "agendamento";
   pgtoMostrarPainel();
   pgtoDesenharQr();
   pgtoAtualizarParcelas();
@@ -1139,14 +1162,16 @@ function abrirPagamentoDemo(total, aoEnviarWhats, aoNovoPedido, opcoes) {
 /* Valor zero (avaliação gratuita): confirma sem Pix, cartão ou cobrança. */
 function abrirConfirmacaoSemPagamento(aoEnviarWhats, aoNovoPedido, opcoes) {
   pagamentoDemo.focoAnterior = document.activeElement;
-  pagamentoDemo.total = 0;
+  const extras = opcoes || {};
+  pagamentoDemo.total = extras.total || 0;
   pagamentoDemo.aoEnviarWhats = aoEnviarWhats;
   pagamentoDemo.aoNovoPedido = aoNovoPedido;
   pagamentoDemo.contexto = "agendamento";
   pagamentoDemo.aoConfirmar = null;
   const modal = document.getElementById("pgto-modal");
   if (!modal.open) modal.showModal();
-  mostrarConfirmacaoDemo(window.formaPagamentoDemo || "Gratuito (demonstrativo) — sem pagamento", 0, true, opcoes || {});
+  mostrarConfirmacaoDemo(extras.rotulo || window.formaPagamentoDemo || "Gratuito (demonstrativo) — sem pagamento",
+    extras.total || 0, !extras.total, extras);
 }
 
 /* Tela de confirmação compartilhada (pago demonstrativo ou gratuito). */
@@ -1250,6 +1275,9 @@ document.getElementById("pgto-confirmar").addEventListener("click", () => {
   if (pagamentoDemo.forma === "cartao") {
     const parcelas = document.getElementById("pgto-parcelas").value;
     rotulo += ` em ${parcelas}x de ${pgtoMoeda(pagamentoDemo.total / parcelas)}`;
+  }
+  if (pagamentoDemo.contexto === "agendamento" && window.quandoPagarDemo === "agora") {
+    rotulo = `Pago agora no site — ${rotulo}`;
   }
   window.formaPagamentoDemo = rotulo;
   if (pagamentoDemo.aoConfirmar) {
@@ -2465,4 +2493,202 @@ function mensagemIndicacao(codigo) {
   copiarCodigoEl.addEventListener("click", () => copiarTexto(codigoEl.value, "Código demonstrativo copiado."));
   copiarLinkEl.addEventListener("click", () => copiarTexto(linkEl.value, "Link demonstrativo copiado."));
   copiarMensagemEl.addEventListener("click", () => copiarTexto(mensagemEl.value, "Mensagem de indicação demonstrativa copiada."));
+})();
+
+/* ---------- Pagar agora / pagar no dia + área do profissional ----------
+   No agendamento, a escolha "pagar agora" abre a etapa Pix/cartão
+   demonstrativa existente; "pagar no dia" pula essa etapa e confirma
+   direto, com a escolha no resumo, na confirmação e no WhatsApp
+   fictício. A área "Meu dia" é demonstrativa: clientes, produtos e
+   totais são fictícios, gerados de forma determinística a partir da
+   mesma agenda demonstrativa da semana (horários ocupados = clientes
+   do dia), sem dado real e sem lembrete automático. */
+/* MEU-DIA-LOGICA-INICIO */
+const MEU_DIA_CLIENTES = ["Mariana (cliente fictícia)", "Juliana (cliente fictícia)", "Camila (cliente fictícia)", "Fernanda (cliente fictícia)", "Patrícia (cliente fictícia)", "Aline (cliente fictícia)", "Beatriz M. (cliente fictícia)", "Larissa (cliente fictícia)", "Renata S. (cliente fictícia)", "Vanessa (cliente fictícia)"];
+
+function quandoPagarSelecionado() {
+  const marcado = document.querySelector('input[name="quandoPagar"]:checked');
+  return marcado && marcado.value === "no-dia" ? "no-dia" : "agora";
+}
+function rotuloQuandoPagar(item) {
+  if (!item || item.gratuita) return "";
+  return quandoPagarSelecionado() === "no-dia"
+    ? `pagar no dia do atendimento (${formatarPreco(item.preco)}), sem pagar agora`
+    : "pagar agora no site (Pix ou cartão demonstrativo)";
+}
+function meuDiaHash(texto) {
+  let h = 2166136261;
+  for (let i = 0; i < texto.length; i++) {
+    h ^= texto.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  h ^= h >>> 16;
+  h = Math.imul(h, 2246822507);
+  h ^= h >>> 13;
+  return (h >>> 0) / 4294967296;
+}
+function meuDiaIndice(semente, total) {
+  return Math.min(total - 1, Math.floor(meuDiaHash(semente) * total));
+}
+/* Monta o dia fictício do profissional: atendimentos nos horários
+   ocupados da agenda demonstrativa, produtos vendidos pelo site e
+   totais. Função pura (recebe catálogos e o conjunto de ocupados),
+   para poder ser testada isolada. */
+function montarMeuDiaDemo(profId, dataISO, grade, ocupados, servicos, produtos, clientes) {
+  const atendimentos = grade.map((horario) => {
+    if (!ocupados.has(horario)) return { horario, livre: true };
+    const semente = `${profId}|${dataISO}|${horario}`;
+    const servico = servicos[meuDiaIndice(`${semente}|servico`, servicos.length)];
+    return {
+      horario,
+      livre: false,
+      cliente: clientes[meuDiaIndice(`${semente}|cliente`, clientes.length)],
+      servico: servico.nome,
+      duracao: servico.duracao || "",
+      preco: servico.preco,
+      pagoAgora: meuDiaHash(`${semente}|pagamento`) < 0.55
+    };
+  });
+  const vendidos = [];
+  if (grade.length && produtos.length) {
+    const quantidadeItens = 2 + meuDiaIndice(`${profId}|${dataISO}|produtos`, 3); // 2 a 4 itens
+    const usados = new Set();
+    for (let i = 0; i < quantidadeItens; i++) {
+      let indice = meuDiaIndice(`${profId}|${dataISO}|produto|${i}`, produtos.length);
+      while (usados.has(indice)) indice = (indice + 1) % produtos.length;
+      usados.add(indice);
+      const produto = produtos[indice];
+      const quantidade = 1 + meuDiaIndice(`${profId}|${dataISO}|qtd|${i}`, 2); // 1 ou 2
+      vendidos.push({ nome: produto.nome, quantidade, preco: produto.preco, subtotal: produto.preco * quantidade });
+    }
+  }
+  const totalServicos = atendimentos.reduce((soma, a) => soma + (a.livre ? 0 : a.preco), 0);
+  const totalProdutos = vendidos.reduce((soma, p) => soma + p.subtotal, 0);
+  const pagoAgora = atendimentos.reduce((soma, a) => soma + (!a.livre && a.pagoAgora ? a.preco : 0), 0);
+  return {
+    atendimentos,
+    produtos: vendidos,
+    totalServicos,
+    totalProdutos,
+    totalDia: totalServicos + totalProdutos,
+    pagoAgora,
+    aReceberNoDia: totalServicos - pagoAgora,
+    ocupados: atendimentos.filter((a) => !a.livre).length,
+    livres: atendimentos.filter((a) => a.livre).length
+  };
+}
+/* MEU-DIA-LOGICA-FIM */
+
+(() => {
+  const selectProf = document.getElementById("meuDiaProfissional");
+  const chipsProf = document.getElementById("meuDiaProfissionais");
+  const campoDia = document.getElementById("meuDiaData");
+  if (!selectProf || !chipsProf || !campoDia) return;
+  const resumo = document.getElementById("meuDiaResumo");
+  const cartoes = document.getElementById("meuDiaCartoes");
+  const lembrete = document.getElementById("meuDiaLembrete");
+  const agendaEl = document.getElementById("meuDiaAgenda");
+  const produtosEl = document.getElementById("meuDiaProdutos");
+  const totaisEl = document.getElementById("meuDiaTotais");
+  const profissionais = PROFISSIONAIS.filter((prof) => prof.id !== "sem-preferencia");
+  const hojeISO = dataLocalISO(new Date());
+  const limiteMinISO = somarDiasAgenda(hojeISO, -7);
+  const limiteMaxISO = somarDiasAgenda(hojeISO, 60);
+
+  selectProf.innerHTML = profissionais
+    .map((prof) => `<option value="${prof.id}">${prof.nome}</option>`).join("");
+  const favorito = typeof lerProfissionalFavorita === "function" ? lerProfissionalFavorita() : "";
+  selectProf.value = profissionais.some((prof) => prof.id === favorito) ? favorito : profissionais[0].id;
+  campoDia.min = limiteMinISO;
+  campoDia.max = limiteMaxISO;
+  campoDia.value = hojeISO;
+
+  function nomeCurto(prof) {
+    return prof.nome.split(" — ")[0].split(" (")[0];
+  }
+  function renderizarChips() {
+    chipsProf.innerHTML = profissionais.map((prof) =>
+      `<button type="button" class="meu-dia-profissional-botao" data-meu-dia-prof="${prof.id}" aria-pressed="${prof.id === selectProf.value}">${nomeCurto(prof)}</button>`
+    ).join("");
+    chipsProf.querySelectorAll("[data-meu-dia-prof]").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        selectProf.value = botao.dataset.meuDiaProf;
+        renderizarMeuDia();
+      });
+    });
+  }
+  function renderizarMeuDia() {
+    const prof = profissionais.find((p) => p.id === selectProf.value) || profissionais[0];
+    selectProf.value = prof.id;
+    if (!campoDia.value || campoDia.value < limiteMinISO) campoDia.value = limiteMinISO;
+    if (campoDia.value > limiteMaxISO) campoDia.value = limiteMaxISO;
+    const dataISO = campoDia.value;
+    const grade = horariosDoDiaISO(dataISO);
+    const ocupados = grade.length ? ocupadosDemonstrativosDoDia(prof.id, dataISO, new Date()) : new Set();
+    const dia = montarMeuDiaDemo(prof.id, dataISO, grade, ocupados, SERVICOS, PRODUTOS, MEU_DIA_CLIENTES);
+    const dataTexto = formatarDataBR(dataISO);
+    renderizarChips();
+    document.getElementById("meuDiaAnterior").disabled = dataISO <= limiteMinISO;
+    document.getElementById("meuDiaProximo").disabled = dataISO >= limiteMaxISO;
+
+    if (!grade.length) {
+      resumo.textContent = `${nomeCurto(prof)} — ${dataTexto}: fechado neste dia (demonstrativo).`;
+      cartoes.innerHTML = "";
+      lembrete.textContent = "Dia de descanso: nenhum atendimento na agenda demonstrativa.";
+      agendaEl.innerHTML = `<li class="meu-dia-vazio">Fechado — sem atendimentos demonstrativos neste dia.</li>`;
+      produtosEl.innerHTML = `<li class="meu-dia-vazio">Nenhum produto vendido pelo site neste dia (fictício).</li>`;
+      totaisEl.innerHTML = `<div><dt>Total do dia (demonstrativo)</dt><dd>${formatarPreco(0)}</dd></div>`;
+      return;
+    }
+
+    const agora = new Date();
+    const ehHoje = dataISO === hojeISO;
+    const proximo = dia.atendimentos.find((a) => !a.livre && (!ehHoje || (() => {
+      const [hh, mm] = a.horario.split(":").map(Number);
+      return hh > agora.getHours() || (hh === agora.getHours() && mm > agora.getMinutes());
+    })()));
+    resumo.textContent = `${nomeCurto(prof)} — ${dataTexto}: ${dia.ocupados} atendimento(s) demonstrativo(s) e ${dia.livres} horário(s) livre(s).`;
+    cartoes.innerHTML = [
+      [String(dia.ocupados), "atendimentos no dia (fictícios)"],
+      [String(dia.livres), "horários livres"],
+      [formatarPreco(dia.totalServicos), "em serviços (demonstrativo)"],
+      [formatarPreco(dia.totalProdutos), "em produtos pelo site (fictício)"],
+      [formatarPreco(dia.totalDia), "total do dia (demonstrativo)"]
+    ].map(([valor, rotulo]) => `<div class="meu-dia-cartao"><strong>${valor}</strong><span>${rotulo}</span></div>`).join("");
+    lembrete.innerHTML = proximo
+      ? `<strong>Lembrete do próximo atendimento (demonstrativo):</strong> ${proximo.horario.replace(":", "h")} — ${proximo.cliente}, ${proximo.servico} (${proximo.duracao}), ${proximo.pagoAgora ? "já pago agora no site" : "pagar no dia"}. Nada é enviado automaticamente nesta demonstração.`
+      : ehHoje
+        ? "<strong>Lembrete (demonstrativo):</strong> nenhum atendimento restante hoje nesta agenda fictícia."
+        : "<strong>Lembrete (demonstrativo):</strong> nenhum atendimento neste dia na agenda fictícia.";
+
+    agendaEl.innerHTML = dia.atendimentos.map((a) => a.livre
+      ? `<li class="meu-dia-atendimento livre"><span class="meu-dia-hora">${a.horario.replace(":", "h")}</span><span class="meu-dia-detalhe"><strong>Horário livre</strong><small>pode receber agendamento pelo site</small></span></li>`
+      : `<li class="meu-dia-atendimento${proximo && a.horario === proximo.horario ? " proximo" : ""}"><span class="meu-dia-hora">${a.horario.replace(":", "h")}</span><span class="meu-dia-detalhe"><strong>${a.cliente}</strong><small>${a.servico} · ${a.duracao} · ${formatarPreco(a.preco)}</small><small class="${a.pagoAgora ? "meu-dia-selo-pago" : "meu-dia-selo-dia"}">${a.pagoAgora ? "Pago agora no site (demonstrativo)" : "Pagar no dia (demonstrativo)"}</small></span></li>`
+    ).join("");
+    produtosEl.innerHTML = dia.produtos.length
+      ? dia.produtos.map((p) => `<li class="meu-dia-produto"><span>${p.quantidade}× ${p.nome}</span><strong>${formatarPreco(p.subtotal)}</strong></li>`).join("")
+      : `<li class="meu-dia-vazio">Nenhum produto vendido pelo site neste dia (fictício).</li>`;
+    totaisEl.innerHTML = `
+      <div><dt>Serviços do dia</dt><dd>${formatarPreco(dia.totalServicos)}</dd></div>
+      <div><dt>Já pago agora no site</dt><dd>${formatarPreco(dia.pagoAgora)}</dd></div>
+      <div><dt>A receber no dia</dt><dd>${formatarPreco(dia.aReceberNoDia)}</dd></div>
+      <div><dt>Produtos vendidos pelo site</dt><dd>${formatarPreco(dia.totalProdutos)}</dd></div>
+      <div><dt>Total do dia (demonstrativo)</dt><dd>${formatarPreco(dia.totalDia)}</dd></div>`;
+  }
+
+  selectProf.addEventListener("change", renderizarMeuDia);
+  campoDia.addEventListener("change", renderizarMeuDia);
+  document.getElementById("meuDiaAnterior").addEventListener("click", () => {
+    campoDia.value = somarDiasAgenda(campoDia.value || hojeISO, -1);
+    renderizarMeuDia();
+  });
+  document.getElementById("meuDiaProximo").addEventListener("click", () => {
+    campoDia.value = somarDiasAgenda(campoDia.value || hojeISO, 1);
+    renderizarMeuDia();
+  });
+  document.getElementById("meuDiaHoje").addEventListener("click", () => {
+    campoDia.value = hojeISO;
+    renderizarMeuDia();
+  });
+  renderizarMeuDia();
 })();
